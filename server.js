@@ -312,18 +312,37 @@ export class BackendService {
       return {
         model,
         max_tokens: 4000,
-        messages: [{ role: 'user', content: prompt }]
+        temperature: 0.3,
+        messages: [{ 
+          role: 'user', 
+          content: prompt + '\n\nREMEMBER: Return ONLY valid JSON. No markdown. No code blocks. Start with { and end with }.' 
+        }]
       };
     } else if (provider === 'gemini') {
       return {
-        contents: [{ parts: [{ text: prompt }] }]
+        contents: [{ 
+          parts: [{ 
+            text: prompt + '\n\nIMPORTANT: Output must be pure JSON only. No markdown formatting.' 
+          }] 
+        }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 4000
+        }
       };
     } else {
       return {
         model,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [{ 
+          role: 'system',
+          content: 'You are a JSON formatter. You ONLY output valid JSON. Never use markdown code blocks. Never add explanations.'
+        }, {
+          role: 'user', 
+          content: prompt 
+        }],
         max_tokens: 4000,
-        temperature: 0.7
+        temperature: 0.3,
+        response_format: provider === 'openai' ? { type: 'json_object' } : undefined
       };
     }
   }
@@ -481,83 +500,111 @@ export class BackendService {
 
   async optimizeRepo(user, repoUrl, awesomeList) {
     try {
+      console.log('🚀 Starting optimization...');
+      console.log('📍 Repo:', repoUrl);
+      console.log('📍 Awesome List:', awesomeList);
+      console.log('🤖 AI Provider:', user.ai_provider);
+      console.log('🤖 AI Model:', user.ai_model);
+      
       const docs = await this.fetchAwesomeListDocs(user.github_token, awesomeList);
+      console.log('📚 Fetched awesome list docs');
+      
       const similarPRs = await this.fetchSimilarMergedPRs(user.github_token, awesomeList);
+      console.log('📋 Fetched', similarPRs.length, 'similar PRs');
+      
       const patterns = await this.getPatterns(awesomeList);
+      console.log('🧠 Loaded', patterns.length, 'patterns');
 
       const prompt = this.buildOptimizationPrompt(repoUrl, awesomeList, docs, similarPRs, patterns);
+      console.log('📝 Prompt built, length:', prompt.length, 'chars');
 
+      console.log('🤖 Calling AI...');
       const aiResponse = await this.callAI(
         user.ai_provider,
         user.ai_api_key,
         user.ai_model,
         prompt
       );
+      
+      console.log('✅ AI response received and validated');
 
-      // AI response is already parsed JSON object
+      // AI response is already parsed and validated
       if (typeof aiResponse === 'string') {
-        throw new Error('AI returned string instead of JSON object');
+        console.error('❌ AI returned string instead of object');
+        throw new Error('AI returned invalid format. Please try again with a different model.');
       }
 
-      // Validate response structure
+      // Double-check required fields
       if (!aiResponse.optimizations || !aiResponse.optimizations.prTitle) {
-        throw new Error('Invalid optimization response structure');
+        console.error('❌ Missing required fields in AI response');
+        throw new Error('AI response missing required fields. Please retry.');
       }
 
+      console.log('✅ Optimization complete');
       return aiResponse;
     } catch (error) {
-      console.error('Optimization error:', error);
+      console.error('💥 Optimization error:', error.message);
+      console.error('Stack:', error.stack);
       throw new Error(`Failed to generate optimizations: ${error.message}`);
     }
   }
 
   buildOptimizationPrompt(repoUrl, awesomeList, docs, similarPRs, patterns) {
-    return `You are an expert in getting projects accepted into awesome lists with 5+ years experience.
+    return `You are an expert in getting projects accepted into awesome lists.
 
-MISSION: Optimize GitHub repo for awesome list "${awesomeList}"
+MISSION: Analyze and optimize this GitHub repo for awesome list "${awesomeList}": ${repoUrl}
 
-SOURCES OF TRUTH (IN ORDER):
-1. Official awesome documentation (sindresorhus/awesome)
-2. Target list documentation:
-${docs.contributing ? `CONTRIBUTING.md:\n${docs.contributing}\n` : ''}
-${docs.readme ? `README.md guidelines:\n${docs.readme.substring(0, 2000)}\n` : ''}
+DOCUMENTATION TO FOLLOW:
+${docs.contributing ? `CONTRIBUTING.md:\n${docs.contributing.substring(0, 1500)}\n` : ''}
+${docs.readme ? `README guidelines:\n${docs.readme.substring(0, 1500)}\n` : ''}
 
-3. GitHub Actions (CRITICAL - these are exact rules PR must pass):
-${docs.githubActions.map(w => `${w.name}:\n${w.content.substring(0, 1000)}`).join('\n\n')}
+GITHUB ACTIONS RULES (MUST PASS):
+${docs.githubActions.map(w => `${w.name}:\n${w.content.substring(0, 800)}`).join('\n\n')}
 
-4. Recently merged PRs (learn from successful patterns):
-${similarPRs.map(pr => `Title: ${pr.title}\nDescription: ${pr.body?.substring(0, 300)}`).join('\n\n')}
+SUCCESSFUL PR EXAMPLES:
+${similarPRs.map(pr => `"${pr.title}" - ${pr.body?.substring(0, 200)}`).join('\n')}
 
-5. Collective memory patterns:
-${patterns.map(p => `- ${p.pattern_description} (success rate: ${(p.success_rate * 100).toFixed(0)}%)`).join('\n')}
+LEARNED PATTERNS:
+${patterns.map(p => `- ${p.pattern_description}`).join('\n')}
 
-IMPORTANT: The awesome badge/branding refers to the OFFICIAL awesome badge (https://awesome.re), NOT regular GitHub badges.
+YOUR TASK: Fill in this JSON template with your recommendations. Replace ALL placeholder text with actual content.
 
-REPO TO OPTIMIZE: ${repoUrl}
+CRITICAL INSTRUCTIONS:
+1. Return ONLY the filled JSON template below
+2. NO markdown code blocks (no \`\`\`json)
+3. NO explanations before or after
+4. NO additional text
+5. Just pure valid JSON
+6. Replace every "<placeholder>" with real content
+7. Keep all field names exactly as shown
 
-CRITICAL: You MUST respond with ONLY valid JSON. No markdown, no code blocks, no explanation before or after. Just pure JSON.
-
-TASK: Generate comprehensive optimizations in this EXACT JSON format:
-
+JSON TEMPLATE TO FILL:
 {
-  "score": 75,
+  "score": 0,
   "gaps": [
-    {"type": "README", "severity": "high", "message": "README too short or missing"}
+    {
+      "type": "README or LICENSE or MAINTENANCE or DOCUMENTATION",
+      "severity": "high or medium or low",
+      "message": "Describe what's missing or needs improvement"
+    }
   ],
   "optimizations": {
-    "readme": "Complete optimized README content here with all sections",
-    "license": "MIT",
+    "readme": "# Project Name\n\n## Description\nFull optimized README with all sections: installation, usage, examples, etc.\n\nInclude [![Awesome](https://awesome.re/badge.svg)](https://awesome.re) badge at top.",
+    "license": "MIT or Apache-2.0 or GPL-3.0",
     "addAwesomeBadge": true,
     "badges": ["stars", "license", "ci"],
-    "examples": ["Example code 1", "Example code 2"],
-    "category": "Best category in awesome list",
-    "prTitle": "Add project-name - Brief description",
-    "prDescription": "Detailed PR description explaining why this project should be added"
+    "examples": [
+      "Complete code example 1 showing basic usage",
+      "Complete code example 2 showing advanced usage"
+    ],
+    "category": "Best matching category from awesome list",
+    "prTitle": "Add project-name - Brief one-line description under 80 chars",
+    "prDescription": "Detailed explanation why this project deserves to be in awesome list. Mention: features, maintenance, community, uniqueness."
   },
-  "reasoning": "Explanation of why these changes will help PR acceptance"
+  "reasoning": "Explain in 2-3 sentences why these changes will help PR get accepted"
 }
 
-RESPOND WITH ONLY THE JSON OBJECT ABOVE. NO MARKDOWN CODE BLOCKS. NO EXTRA TEXT.`;
+NOW FILL THE TEMPLATE ABOVE AND RETURN ONLY THE VALID JSON.`;
   }
 
   async getPatterns(awesomeList) {
