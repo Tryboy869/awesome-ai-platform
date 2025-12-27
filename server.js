@@ -480,20 +480,35 @@ export class BackendService {
   // === OPTIMIZATION ===
 
   async optimizeRepo(user, repoUrl, awesomeList) {
-    const docs = await this.fetchAwesomeListDocs(user.github_token, awesomeList);
-    const similarPRs = await this.fetchSimilarMergedPRs(user.github_token, awesomeList);
-    const patterns = await this.getPatterns(awesomeList);
+    try {
+      const docs = await this.fetchAwesomeListDocs(user.github_token, awesomeList);
+      const similarPRs = await this.fetchSimilarMergedPRs(user.github_token, awesomeList);
+      const patterns = await this.getPatterns(awesomeList);
 
-    const prompt = this.buildOptimizationPrompt(repoUrl, awesomeList, docs, similarPRs, patterns);
+      const prompt = this.buildOptimizationPrompt(repoUrl, awesomeList, docs, similarPRs, patterns);
 
-    const aiResponse = await this.callAI(
-      user.ai_provider,
-      user.ai_api_key,
-      user.ai_model,
-      prompt
-    );
+      const aiResponse = await this.callAI(
+        user.ai_provider,
+        user.ai_api_key,
+        user.ai_model,
+        prompt
+      );
 
-    return JSON.parse(aiResponse);
+      // AI response is already parsed JSON object
+      if (typeof aiResponse === 'string') {
+        throw new Error('AI returned string instead of JSON object');
+      }
+
+      // Validate response structure
+      if (!aiResponse.optimizations || !aiResponse.optimizations.prTitle) {
+        throw new Error('Invalid optimization response structure');
+      }
+
+      return aiResponse;
+    } catch (error) {
+      console.error('Optimization error:', error);
+      throw new Error(`Failed to generate optimizations: ${error.message}`);
+    }
   }
 
   buildOptimizationPrompt(repoUrl, awesomeList, docs, similarPRs, patterns) {
@@ -520,27 +535,29 @@ IMPORTANT: The awesome badge/branding refers to the OFFICIAL awesome badge (http
 
 REPO TO OPTIMIZE: ${repoUrl}
 
-TASK: Generate comprehensive optimizations in JSON format:
+CRITICAL: You MUST respond with ONLY valid JSON. No markdown, no code blocks, no explanation before or after. Just pure JSON.
+
+TASK: Generate comprehensive optimizations in this EXACT JSON format:
 
 {
-  "score": <0-100>,
+  "score": 75,
   "gaps": [
-    {"type": "README|LICENSE|STARS|MAINTENANCE", "severity": "high|medium|low", "message": "..."}
+    {"type": "README", "severity": "high", "message": "README too short or missing"}
   ],
   "optimizations": {
-    "readme": "<full optimized README content>",
-    "license": "MIT|Apache-2.0|GPL-3.0",
+    "readme": "Complete optimized README content here with all sections",
+    "license": "MIT",
     "addAwesomeBadge": true,
     "badges": ["stars", "license", "ci"],
-    "examples": ["<example code 1>", "<example code 2>"],
-    "category": "<best category in awesome list>",
-    "prTitle": "<optimized PR title>",
-    "prDescription": "<detailed PR description>"
+    "examples": ["Example code 1", "Example code 2"],
+    "category": "Best category in awesome list",
+    "prTitle": "Add project-name - Brief description",
+    "prDescription": "Detailed PR description explaining why this project should be added"
   },
-  "reasoning": "<why these changes will get PR accepted>"
+  "reasoning": "Explanation of why these changes will help PR acceptance"
 }
 
-Return ONLY valid JSON, no markdown formatting.`;
+RESPOND WITH ONLY THE JSON OBJECT ABOVE. NO MARKDOWN CODE BLOCKS. NO EXTRA TEXT.`;
   }
 
   async getPatterns(awesomeList) {
