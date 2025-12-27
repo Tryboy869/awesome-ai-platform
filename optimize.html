@@ -371,15 +371,38 @@
           throw new Error(data.message || 'Optimization failed');
         }
       } catch (error) {
+        console.error('Optimization error:', error);
+        
         document.getElementById('loading-card').innerHTML = `
           <div style="text-align: center; padding: 40px;">
             <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #f56565; margin-bottom: 20px;"></i>
             <h2 style="color: #2d3748; margin-bottom: 10px;">Optimization Failed</h2>
             <p style="color: #718096; margin-bottom: 20px;">${error.message}</p>
-            <button class="btn" onclick="window.location.href='repos.html'">
-              <i class="fas fa-arrow-left"></i>
-              Back to Repositories
-            </button>
+            
+            <div style="background: #f7fafc; padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 20px;">
+              <h3 style="color: #2d3748; font-size: 14px; margin-bottom: 10px;">Common Issues:</h3>
+              <ul style="color: #4a5568; font-size: 13px; line-height: 1.8; margin-left: 20px;">
+                <li>AI provider API key invalid or expired</li>
+                <li>AI provider rate limit exceeded</li>
+                <li>Network connectivity issues</li>
+                <li>AI response format error</li>
+              </ul>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn" onclick="generateOptimizations()">
+                <i class="fas fa-redo"></i>
+                Retry
+              </button>
+              <button class="btn" style="background: #e2e8f0; color: #2d3748;" onclick="window.location.href='settings.html'">
+                <i class="fas fa-cog"></i>
+                Check AI Settings
+              </button>
+              <button class="btn" style="background: #e2e8f0; color: #2d3748;" onclick="window.location.href='repos.html'">
+                <i class="fas fa-arrow-left"></i>
+                Back to Repositories
+              </button>
+            </div>
           </div>
         `;
       }
