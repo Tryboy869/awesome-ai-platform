@@ -6,6 +6,14 @@ import yaml from 'js-yaml';
 export class BackendService {
   constructor() {
     this.db = null;
+    this.useInMemory = false;
+    this.inMemoryStore = {
+      users: new Map(),
+      repos: new Map(),
+      prs: new Map(),
+      patterns: new Map(),
+      testimonials: new Map()
+    };
     this.aiProviders = {
       openai: 'https://api.openai.com/v1',
       claude: 'https://api.anthropic.com/v1',
@@ -16,12 +24,38 @@ export class BackendService {
   }
 
   async init() {
-    this.db = createClient({
-      url: process.env.TURSO_DB_URL,
-      authToken: process.env.TURSO_AUTH_TOKEN
-    });
+    // Try Turso first, fallback to in-memory
+    const tursoUrl = process.env.TURSO_DB_URL;
+    const tursoToken = process.env.TURSO_AUTH_TOKEN;
+    
+    if (!tursoUrl || !tursoToken || tursoUrl === 'your_database_url' || tursoToken === 'your_turso_token') {
+      console.log('⚠️  Turso not configured, using in-memory database');
+      console.log('📝 To use persistent storage:');
+      console.log('   1. Create Turso database: https://turso.tech');
+      console.log('   2. Set TURSO_DB_URL in environment');
+      console.log('   3. Set TURSO_AUTH_TOKEN in environment');
+      this.useInMemory = true;
+      await this.initInMemoryStore();
+    } else {
+      try {
+        this.db = createClient({
+          url: tursoUrl,
+          authToken: tursoToken
+        });
+        await this.initDatabase();
+        console.log('✅ Connected to Turso database');
+      } catch (error) {
+        console.error('❌ Turso connection failed:', error.message);
+        console.log('⚠️  Falling back to in-memory database');
+        this.useInMemory = true;
+        await this.initInMemoryStore();
+      }
+    }
+  }
 
-    await this.initDatabase();
+  async initInMemoryStore() {
+    console.log('✅ In-memory database initialized');
+    console.log('⚠️  Data will be lost on server restart');
   }
 
   async initDatabase() {
@@ -894,6 +928,22 @@ the Free Software Foundation, either version 3 of the License.`
 
   async createUser(githubUsername, githubToken) {
     const id = this.generateId();
+    
+    if (this.useInMemory) {
+      this.inMemoryStore.users.set(githubUsername, {
+        id,
+        github_username: githubUsername,
+        github_token: githubToken,
+        ai_provider: null,
+        ai_api_key: null,
+        ai_model: null,
+        credits_used: 0,
+        credits_limit: 3,
+        created_at: Date.now()
+      });
+      return id;
+    }
+    
     await this.db.execute({
       sql: 'INSERT INTO users (id, github_username, github_token) VALUES (?, ?, ?)',
       args: [id, githubUsername, githubToken]
@@ -902,6 +952,10 @@ the Free Software Foundation, either version 3 of the License.`
   }
 
   async getUser(githubUsername) {
+    if (this.useInMemory) {
+      return this.inMemoryStore.users.get(githubUsername) || null;
+    }
+    
     const result = await this.db.execute({
       sql: 'SELECT * FROM users WHERE github_username = ?',
       args: [githubUsername]
@@ -910,6 +964,15 @@ the Free Software Foundation, either version 3 of the License.`
   }
 
   async checkAdminStatus(userId) {
+    if (this.useInMemory) {
+      for (const user of this.inMemoryStore.users.values()) {
+        if (user.id === userId) {
+          return user.is_admin === true;
+        }
+      }
+      return false;
+    }
+    
     const result = await this.db.execute({
       sql: 'SELECT is_admin FROM users WHERE id = ?',
       args: [userId]
@@ -929,6 +992,18 @@ the Free Software Foundation, either version 3 of the License.`
       };
     }
     
+    if (this.useInMemory) {
+      for (const user of this.inMemoryStore.users.values()) {
+        if (user.id === userId) {
+          return {
+            credits_used: user.credits_used || 0,
+            credits_limit: user.credits_limit || 3
+          };
+        }
+      }
+      return { credits_used: 0, credits_limit: 3 };
+    }
+    
     const result = await this.db.execute({
       sql: 'SELECT credits_used, credits_limit FROM users WHERE id = ?',
       args: [userId]
@@ -938,6 +1013,19 @@ the Free Software Foundation, either version 3 of the License.`
   }
 
   async updateUserAIConfig(userId, provider, apiKey, model) {
+    if (this.useInMemory) {
+      for (const [username, user] of this.inMemoryStore.users.entries()) {
+        if (user.id === userId) {
+          user.ai_provider = provider;
+          user.ai_api_key = apiKey;
+          user.ai_model = model;
+          this.inMemoryStore.users.set(username, user);
+          return;
+        }
+      }
+      return;
+    }
+    
     await this.db.execute({
       sql: 'UPDATE users SET ai_provider = ?, ai_api_key = ?, ai_model = ? WHERE id = ?',
       args: [provider, apiKey, model, userId]
@@ -945,6 +1033,22 @@ the Free Software Foundation, either version 3 of the License.`
   }
 
   async getStats() {
+    if (this.useInMemory) {
+      const totalPrs = this.inMemoryStore.prs.size;
+      let mergedPrs = 0;
+      
+      for (const pr of this.inMemoryStore.prs.values()) {
+        if (pr.status === 'merged') mergedPrs++;
+      }
+      
+      return {
+        total_prs: totalPrs,
+        merged_prs: mergedPrs,
+        success_rate: totalPrs > 0 ? ((mergedPrs / totalPrs) * 100).toFixed(1) : 0,
+        total_users: this.inMemoryStore.users.size
+      };
+    }
+    
     const stats = await this.db.execute('SELECT COUNT(*) as total_prs FROM prs');
     const merged = await this.db.execute('SELECT COUNT(*) as merged_prs FROM prs WHERE status = ?', ['merged']);
     const users = await this.db.execute('SELECT COUNT(*) as total_users FROM users');
@@ -957,6 +1061,24 @@ the Free Software Foundation, either version 3 of the License.`
     };
   }
 
+  async getPatterns(awesomeList) {
+    if (this.useInMemory) {
+      const patterns = [];
+      for (const pattern of this.inMemoryStore.patterns.values()) {
+        if (pattern.awesome_list === awesomeList || pattern.pattern_type === 'generic') {
+          patterns.push(pattern);
+        }
+      }
+      return patterns.sort((a, b) => b.effectiveness_score - a.effectiveness_score).slice(0, 10);
+    }
+    
+    const result = await this.db.execute({
+      sql: 'SELECT * FROM patterns WHERE awesome_list = ? OR pattern_type = ? ORDER BY effectiveness_score DESC LIMIT 10',
+      args: [awesomeList, 'generic']
+    });
+    return result.rows;
+  }
+
   generateId() {
     return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   }
@@ -965,10 +1087,30 @@ the Free Software Foundation, either version 3 of the License.`
 
   async healthCheck() {
     try {
+      if (this.useInMemory) {
+        return { 
+          success: true, 
+          status: 'healthy', 
+          database: 'in-memory',
+          warning: 'Using in-memory storage. Data will be lost on restart.',
+          timestamp: Date.now() 
+        };
+      }
+      
       await this.db.execute('SELECT 1');
-      return { success: true, status: 'healthy', timestamp: Date.now() };
+      return { 
+        success: true, 
+        status: 'healthy', 
+        database: 'turso',
+        timestamp: Date.now() 
+      };
     } catch (error) {
-      return { success: false, status: 'unhealthy', error: error.message };
+      return { 
+        success: false, 
+        status: 'unhealthy', 
+        database: this.useInMemory ? 'in-memory' : 'turso',
+        error: error.message 
+      };
     }
   }
 }
