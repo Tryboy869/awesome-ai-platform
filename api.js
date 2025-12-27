@@ -292,11 +292,41 @@ app.post('/api/repos/analyze', async (req, res) => {
 app.post('/api/repos/optimize', async (req, res) => {
   try {
     const { user, repoUrl, awesomeList } = req.body;
+    
+    if (!user || !repoUrl || !awesomeList) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Missing required fields: user, repoUrl, awesomeList' 
+      });
+    }
+    
+    if (!user.ai_provider || !user.ai_api_key || !user.ai_model) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'AI provider not configured. Please configure in Settings.' 
+      });
+    }
+    
     const optimizations = await backend.optimizeRepo(user, repoUrl, awesomeList);
     res.json({ success: true, optimizations });
   } catch (error) {
-    securityLogger.error('API_ERROR', { endpoint: '/api/repos/optimize', error: error.message });
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Optimization error details:', {
+      error: error.message,
+      stack: error.stack,
+      body: req.body
+    });
+    
+    securityLogger.error('API_ERROR', { 
+      endpoint: '/api/repos/optimize', 
+      error: error.message,
+      details: error.stack 
+    });
+    
+    res.status(500).json({ 
+      success: false, 
+      message: error.message || 'Optimization failed',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
   }
 });
 
