@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Awesome AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .navbar-brand { font-size: 20px; font-weight: 700; }
+    
+    .navbar-back a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .settings-card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+    
+    h1 {
+      color: #2d3748;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      color: #718096;
+      margin-bottom: 30px;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+    }
+    
+    label {
+      display: block;
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    
+    select, input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    
+    select:focus, input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #2d3748;
+      margin-left: 10px;
+    }
+    
+    .provider-info {
+      background: #f7fafc;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #4a5568;
+    }
+    
+    .success-message, .error-message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .success-message {
+      background: #c6f6d5;
+      color: #276749;
+    }
+    
+    .error-message {
+      background: #fed7d7;
+      color: #c53030;
+    }
+    
+    #models-list {
+      display: none;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #718096;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">Awesome AI</div>
+    <div class="navbar-back">
+      <a href="dashboard.html">
+        <i class="fas fa-arrow-left"></i>
+        Back to Dashboard
+      </a>
+    </div>
+  </nav>
+  
+  <div class="container">
+    <div class="settings-card">
+      <h1>AI Provider Configuration</h1>
+      <p class="subtitle">Choose your preferred AI provider to power the optimization engine</p>
+      
+      <form id="settings-form">
+        <div class="form-group">
+          <label for="ai-provider">AI Provider</label>
+          <select id="ai-provider" required>
+            <option value="">Select a provider</option>
+            <option value="openai">OpenAI</option>
+            <option value="claude">Claude (Anthropic)</option>
+            <option value="gemini">Gemini (Google)</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+          
+          <div class="provider-info" id="provider-info" style="display: none;"></div>
+        </div>
+        
+        <div class="form-group">
+          <label for="api-key">API Key</label>
+          <input 
+            type="password" 
+            id="api-key" 
+            placeholder="Enter your API key"
+            required
+          >
+        </div>
+        
+        <div class="form-group" id="models-list">
+          <label for="ai-model">Model</label>
+          <select id="ai-model" required>
+            <option value="">Select a model</option>
+          </select>
+        </div>
+        
+        <button type="button" class="btn" id="fetch-models-btn">
+          <i class="fas fa-sync"></i>
+          Fetch Available Models
+        </button>
+        
+        <button type="submit" class="btn" id="save-btn" style="display: none;">
+          <i class="fas fa-save"></i>
+          Save Configuration
+        </button>
+        
+        <button type="button" class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+          Cancel
+        </button>
+        
+        <div class="success-message" id="success-message"></div>
+        <div class="error-message" id="error-message"></div>
+      </form>
+    </div>
+  </div>
+  
+  <script src="admin-auth.js"></script>
+  <script>
+    const user = JSON.parse(localStorage.getItem('github_user'));
+    if (!user) window.location.href = 'login.html';
+    
+    const providerSelect = document.getElementById('ai-provider');
+    const apiKeyInput = document.getElementById('api-key');
+    const modelSelect = document.getElementById('ai-model');
+    const providerInfo = document.getElementById('provider-info');
+    const modelsList = document.getElementById('models-list');
+    const fetchModelsBtn = document.getElementById('fetch-models-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const successMessage = document.getElementById('success-message');
+    const errorMessage = document.getElementById('error-message');
+    
+    const providerDescriptions = {
+      openai: 'GPT-4 and GPT-3.5 models. Get API key from platform.openai.com',
+      claude: 'Claude Sonnet, Opus, and Haiku models. Get API key from console.anthropic.com',
+      gemini: 'Gemini Pro and Flash models. Get API key from ai.google.dev',
+      groq: 'Fast inference with open models. Get API key from console.groq.com',
+      openrouter: 'Access multiple AI providers. Supports local models. Get API key from openrouter.ai'
+    };
+    
+    // Pre-fill if already configured
+    if (user.ai_provider) {
+      providerSelect.value = user.ai_provider;
+      providerSelect.dispatchEvent(new Event('change'));
+    }
+    
+    providerSelect.addEventListener('change', () => {
+      const provider = providerSelect.value;
+      if (provider) {
+        providerInfo.textContent = providerDescriptions[provider];
+        providerInfo.style.display = 'block';
+      } else {
+        providerInfo.style.display = 'none';
+      }
+    });
+    
+    fetchModelsBtn.addEventListener('click', async () => {
+      const provider = providerSelect.value;
+      const apiKey = apiKeyInput.value.trim();
+      
+      if (!provider || !apiKey) {
+        showError('Please select a provider and enter API key');
+        return;
+      }
+      
+      fetchModelsBtn.disabled = true;
+      fetchModelsBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching models...';
+      
+      try {
+        const response = await fetch('/api/ai/models', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, apiKey })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && data.models.length > 0) {
+          modelSelect.innerHTML = '<option value="">Select a model</option>';
+          data.models.forEach(model => {
+            const option = document.createElement('option');
+            option.value = model;
+            option.textContent = model;
+            modelSelect.appendChild(option);
+          });
+          
+          modelsList.style.display = 'block';
+          saveBtn.style.display = 'inline-flex';
+          showSuccess(`Found ${data.models.length} models`);
+        } else {
+          showError('No models found or invalid API key');
+        }
+      } catch (error) {
+        showError('Failed to fetch models. Check your API key.');
+      } finally {
+        fetchModelsBtn.disabled = false;
+        fetchModelsBtn.innerHTML = '<i class="fas fa-sync"></i> Fetch Available Models';
+      }
+    });
+    
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const provider = providerSelect.value;
+      const apiKey = apiKeyInput.value.trim();
+      const model = modelSelect.value;
+      
+      if (!provider || !apiKey || !model) {
+        showError('Please complete all fields');
+        return;
+      }
+      
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      
+      try {
+        const response = await fetch('/api/user/ai-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: user.id,
+            provider,
+            apiKey,
+            model
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          user.ai_provider = provider;
+          user.ai_api_key = apiKey;
+          user.ai_model = model;
+          localStorage.setItem('github_user', JSON.stringify(user));
+          
+          showSuccess('Configuration saved successfully! Redirecting...');
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          showError('Failed to save configuration');
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Configuration';
+        }
+      } catch (error) {
+        showError('Connection error. Please try again.');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Configuration';
+      }
+    });
+    
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+      successMessage.style.display = 'none';
+      setTimeout(() => { errorMessage.style.display = 'none'; }, 5000);
+    }
+    
+    function showSuccess(message) {
+      successMessage.textContent = message;
+      successMessage.style.display = 'block';
+      errorMessage.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
