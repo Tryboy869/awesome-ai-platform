@@ -352,17 +352,43 @@
     
     async function generateOptimizations() {
       try {
+        console.log('🚀 Starting optimization...');
+        console.log('👤 User data:', {
+          id: user.id,
+          username: user.github_username,
+          ai_provider: user.ai_provider,
+          ai_model: user.ai_model,
+          has_api_key: !!user.ai_api_key,
+          api_key_length: user.ai_api_key?.length || 0
+        });
+        
+        if (!user.ai_provider || !user.ai_api_key || !user.ai_model) {
+          throw new Error('AI provider not configured. Please go to Settings and configure your AI provider.');
+        }
+        
         const response = await fetch('/api/repos/optimize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            user,
+            user: {
+              id: user.id,
+              github_username: user.github_username,
+              ai_provider: user.ai_provider,
+              ai_api_key: user.ai_api_key,
+              ai_model: user.ai_model
+            },
             repoUrl: analysisResult.repoUrl,
             awesomeList: analysisResult.awesomeList
           })
         });
         
         const data = await response.json();
+        
+        console.log('📥 Optimization response:', {
+          success: data.success,
+          hasOptimizations: !!data.optimizations,
+          error: data.message
+        });
         
         if (data.success) {
           optimizations = data.optimizations;
@@ -371,7 +397,7 @@
           throw new Error(data.message || 'Optimization failed');
         }
       } catch (error) {
-        console.error('Optimization error:', error);
+        console.error('❌ Optimization error:', error);
         
         document.getElementById('loading-card').innerHTML = `
           <div style="text-align: center; padding: 40px;">
@@ -382,10 +408,10 @@
             <div style="background: #f7fafc; padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 20px;">
               <h3 style="color: #2d3748; font-size: 14px; margin-bottom: 10px;">Common Issues:</h3>
               <ul style="color: #4a5568; font-size: 13px; line-height: 1.8; margin-left: 20px;">
+                <li>AI provider API key not saved properly</li>
                 <li>AI provider API key invalid or expired</li>
                 <li>AI provider rate limit exceeded</li>
                 <li>Network connectivity issues</li>
-                <li>AI response format error</li>
               </ul>
             </div>
             
@@ -396,7 +422,7 @@
               </button>
               <button class="btn" style="background: #e2e8f0; color: #2d3748;" onclick="window.location.href='settings.html'">
                 <i class="fas fa-cog"></i>
-                Check AI Settings
+                Reconfigure AI
               </button>
               <button class="btn" style="background: #e2e8f0; color: #2d3748;" onclick="window.location.href='repos.html'">
                 <i class="fas fa-arrow-left"></i>
