@@ -346,9 +346,42 @@ app.post('/api/ai/models', async (req, res) => {
 app.post('/api/user/ai-config', async (req, res) => {
   try {
     const { userId, provider, apiKey, model } = req.body;
+    
+    if (!userId || !provider || !apiKey || !model) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Missing required fields: userId, provider, apiKey, model' 
+      });
+    }
+    
+    console.log('📥 Received AI config update request');
+    console.log('User ID:', userId);
+    console.log('Provider:', provider);
+    console.log('Model:', model);
+    console.log('API Key provided:', !!apiKey);
+    
     await backend.updateUserAIConfig(userId, provider, apiKey, model);
-    res.json({ success: true });
+    
+    // Fetch updated user to return
+    const updatedUser = await backend.getUserById(userId);
+    
+    if (!updatedUser) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'User not found after update' 
+      });
+    }
+    
+    console.log('✅ AI config updated successfully');
+    console.log('Updated user has API key:', !!updatedUser.ai_api_key);
+    
+    res.json({ 
+      success: true, 
+      message: 'AI configuration saved successfully',
+      user: updatedUser
+    });
   } catch (error) {
+    console.error('❌ Error updating AI config:', error);
     securityLogger.error('API_ERROR', { endpoint: '/api/user/ai-config', error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
