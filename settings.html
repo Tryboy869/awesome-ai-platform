@@ -317,11 +317,6 @@
         return;
       }
       
-      console.log('💾 Saving AI config...');
-      console.log('Provider:', provider);
-      console.log('Model:', model);
-      console.log('API Key length:', apiKey.length);
-      
       saveBtn.disabled = true;
       saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
       
@@ -339,44 +334,28 @@
         
         const data = await response.json();
         
-        console.log('📥 Server response:', data);
-        
         if (data.success) {
-          // Update local storage with returned user object
-          if (data.user) {
-            console.log('✅ Updated user received from server');
-            console.log('User has API key:', !!data.user.ai_api_key);
-            
-            // Merge with existing user data
-            const updatedUser = {
-              ...user,
-              ai_provider: data.user.ai_provider || provider,
-              ai_api_key: data.user.ai_api_key || apiKey,
-              ai_model: data.user.ai_model || model
-            };
-            
-            localStorage.setItem('github_user', JSON.stringify(updatedUser));
-            console.log('✅ LocalStorage updated');
-          } else {
-            // Fallback: update manually
-            console.log('⚠️  No user in response, updating manually');
-            user.ai_provider = provider;
-            user.ai_api_key = apiKey;
-            user.ai_model = model;
-            localStorage.setItem('github_user', JSON.stringify(user));
-          }
+          // Update user in localStorage with new AI config
+          user.ai_provider = provider;
+          user.ai_api_key = apiKey;
+          user.ai_model = model;
+          localStorage.setItem('github_user', JSON.stringify(user));
+          
+          console.log('✅ AI config saved successfully');
+          console.log('Provider:', provider);
+          console.log('Model:', model);
+          console.log('API Key present:', !!apiKey);
           
           showSuccess('Configuration saved successfully! Redirecting...');
           setTimeout(() => {
             window.location.href = 'dashboard.html';
           }, 1500);
         } else {
-          showError(data.message || 'Failed to save configuration');
+          showError('Failed to save configuration');
           saveBtn.disabled = false;
           saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Configuration';
         }
       } catch (error) {
-        console.error('❌ Save error:', error);
         showError('Connection error. Please try again.');
         saveBtn.disabled = false;
         saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Configuration';
