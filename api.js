@@ -300,14 +300,37 @@ app.post('/api/repos/optimize', async (req, res) => {
       });
     }
     
-    if (!user.ai_provider || !user.ai_api_key || !user.ai_model) {
-      return res.status(400).json({ 
+    // Reload user from database to get latest AI config
+    console.log('🔄 Reloading user from database:', user.github_username);
+    const freshUser = await backend.getUser(user.github_username);
+    
+    if (!freshUser) {
+      return res.status(404).json({ 
         success: false, 
-        message: 'AI provider not configured. Please configure in Settings.' 
+        message: 'User not found. Please login again.' 
       });
     }
     
-    const optimizations = await backend.optimizeRepo(user, repoUrl, awesomeList);
+    if (!freshUser.ai_provider || !freshUser.ai_api_key || !freshUser.ai_model) {
+      console.error('❌ AI config missing:', {
+        provider: freshUser.ai_provider,
+        key: !!freshUser.ai_api_key,
+        model: freshUser.ai_model
+      });
+      
+      return res.status(400).json({ 
+        success: false, 
+        message: 'AI provider not configured. Please configure in Settings and try again.' 
+      });
+    }
+    
+    console.log('✅ User loaded with AI config:', {
+      provider: freshUser.ai_provider,
+      model: freshUser.ai_model,
+      keyPresent: !!freshUser.ai_api_key
+    });
+    
+    const optimizations = await backend.optimizeRepo(freshUser, repoUrl, awesomeList);
     res.json({ success: true, optimizations });
   } catch (error) {
     console.error('Optimization error details:', {
@@ -346,42 +369,9 @@ app.post('/api/ai/models', async (req, res) => {
 app.post('/api/user/ai-config', async (req, res) => {
   try {
     const { userId, provider, apiKey, model } = req.body;
-    
-    if (!userId || !provider || !apiKey || !model) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Missing required fields: userId, provider, apiKey, model' 
-      });
-    }
-    
-    console.log('📥 Received AI config update request');
-    console.log('User ID:', userId);
-    console.log('Provider:', provider);
-    console.log('Model:', model);
-    console.log('API Key provided:', !!apiKey);
-    
     await backend.updateUserAIConfig(userId, provider, apiKey, model);
-    
-    // Fetch updated user to return
-    const updatedUser = await backend.getUserById(userId);
-    
-    if (!updatedUser) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'User not found after update' 
-      });
-    }
-    
-    console.log('✅ AI config updated successfully');
-    console.log('Updated user has API key:', !!updatedUser.ai_api_key);
-    
-    res.json({ 
-      success: true, 
-      message: 'AI configuration saved successfully',
-      user: updatedUser
-    });
+    res.json({ success: true });
   } catch (error) {
-    console.error('❌ Error updating AI config:', error);
     securityLogger.error('API_ERROR', { endpoint: '/api/user/ai-config', error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
