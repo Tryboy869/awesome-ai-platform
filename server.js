@@ -1027,6 +1027,23 @@ the Free Software Foundation, either version 3 of the License.`
     return result.rows[0];
   }
 
+  async getUserById(userId) {
+    if (this.useInMemory) {
+      for (const user of this.inMemoryStore.users.values()) {
+        if (user.id === userId) {
+          return user;
+        }
+      }
+      return null;
+    }
+    
+    const result = await this.db.execute({
+      sql: 'SELECT * FROM users WHERE id = ?',
+      args: [userId]
+    });
+    return result.rows[0];
+  }
+
   async checkAdminStatus(userId) {
     if (this.useInMemory) {
       for (const user of this.inMemoryStore.users.values()) {
@@ -1077,6 +1094,11 @@ the Free Software Foundation, either version 3 of the License.`
   }
 
   async updateUserAIConfig(userId, provider, apiKey, model) {
+    console.log('💾 Saving AI config for user:', userId);
+    console.log('📍 Provider:', provider);
+    console.log('📍 Model:', model);
+    console.log('🔑 API Key length:', apiKey?.length || 0);
+    
     if (this.useInMemory) {
       for (const [username, user] of this.inMemoryStore.users.entries()) {
         if (user.id === userId) {
@@ -1084,16 +1106,25 @@ the Free Software Foundation, either version 3 of the License.`
           user.ai_api_key = apiKey;
           user.ai_model = model;
           this.inMemoryStore.users.set(username, user);
-          return;
+          console.log('✅ AI config saved in memory');
+          return { success: true };
         }
       }
-      return;
+      console.log('❌ User not found in memory');
+      throw new Error('User not found');
     }
     
-    await this.db.execute({
-      sql: 'UPDATE users SET ai_provider = ?, ai_api_key = ?, ai_model = ? WHERE id = ?',
-      args: [provider, apiKey, model, userId]
-    });
+    try {
+      await this.db.execute({
+        sql: 'UPDATE users SET ai_provider = ?, ai_api_key = ?, ai_model = ? WHERE id = ?',
+        args: [provider, apiKey, model, userId]
+      });
+      console.log('✅ AI config saved to database');
+      return { success: true };
+    } catch (error) {
+      console.error('❌ Failed to save AI config:', error);
+      throw error;
+    }
   }
 
   async getStats() {
