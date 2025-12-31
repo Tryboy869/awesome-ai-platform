@@ -2,35 +2,26 @@
 logs/
 *.log
 
-# Environment variables - CRITICAL
+# Environment - NEVER COMMIT
 .env
-.env.local
-.env.production
 
 # Dependencies
 node_modules/
-package-lock.json
 
-# Database files (if using SQLite locally)
-*.db
-*.sqlite
-
-# System files
+# System Files
 .DS_Store
 Thumbs.db
+
+# IDE
 .vscode/
 .idea/
-
-# Temporary files
-*.tmp
-*.temp
 *.swp
 *.swo
 
-# Build files (if using any build process)
+# Build
 dist/
 build/
 
-# Testing
+# Test
 coverage/
 .nyc_output/
