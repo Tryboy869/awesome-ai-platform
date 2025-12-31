@@ -1,0 +1,26 @@
+{
+  "name": "awesome-ai-platform",
+  "version": "1.0.0",
+  "description": "AI-powered platform to optimize and submit repos to awesome lists",
+  "main": "api.js",
+  "type": "module",
+  "scripts": {
+    "start": "node api.js",
+    "dev": "node --watch api.js"
+  },
+  "keywords": [
+    "awesome",
+    "github",
+    "ai",
+    "automation"
+  ],
+  "author": "Anzize Daouda",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "@libsql/client": "^0.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
