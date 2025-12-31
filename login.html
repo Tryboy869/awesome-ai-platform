@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .login-container {
+      background: white;
+      border-radius: 20px;
+      padding: 50px 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    h1 {
+      text-align: center;
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      margin-bottom: 40px;
+    }
+    
+    .input-group {
+      margin-bottom: 25px;
+    }
+    
+    label {
+      display: block;
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .help-text {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f7fafc;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #718096;
+    }
+    
+    .help-text a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .message.error {
+      background: #fed7d7;
+      color: #c53030;
+      display: block;
+    }
+    
+    .message.success {
+      background: #c6f6d5;
+      color: #276749;
+      display: block;
+    }
+    
+    @media (max-width: 768px) {
+      .login-container {
+        padding: 40px 25px;
+      }
+      
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Login with your GitHub Personal Access Token</p>
+    
+    <div id="message" class="message"></div>
+    
+    <form id="loginForm">
+      <div class="input-group">
+        <label for="token">GitHub Personal Access Token</label>
+        <input 
+          type="password" 
+          id="token" 
+          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" 
+          required
+        >
+      </div>
+      
+      <button type="submit" class="btn" id="submitBtn">
+        <i class="fa-brands fa-github"></i>
+        Login with GitHub
+      </button>
+    </form>
+    
+    <div class="help-text">
+      <p><strong>How to get your token:</strong></p>
+      <p>1. Go to GitHub Settings > Developer settings > Personal access tokens</p>
+      <p>2. Generate new token (classic)</p>
+      <p>3. Select scopes: <code>repo</code>, <code>write:discussion</code>, <code>read:user</code></p>
+      <p>4. Copy token and paste above</p>
+      <p><a href="https://github.com/settings/tokens" target="_blank">Create Token Now</a></p>
+    </div>
+  </div>
+  
+  <script>
+    const form = document.getElementById('loginForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const messageDiv = document.getElementById('message');
+    
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+    }
+    
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const token = document.getElementById('token').value.trim();
+      
+      if (!token) {
+        showMessage('Please enter your GitHub token', 'error');
+        return;
+      }
+      
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validating...';
+      
+      try {
+        const response = await fetch('/api/auth/github', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ token })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage('Login successful! Redirecting...', 'success');
+          localStorage.setItem('username', data.user.github_username);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          setTimeout(() => {
+            window.location.href = '/dashboard.html';
+          }, 1000);
+        } else {
+          showMessage(data.message || 'Invalid GitHub token', 'error');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-brands fa-github"></i> Login with GitHub';
+        }
+      } catch (error) {
+        showMessage('Network error. Please try again.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-brands fa-github"></i> Login with GitHub';
+      }
+    });
+  </script>
+</body>
+</html>
