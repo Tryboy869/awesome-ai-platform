@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyze Repository - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .repo-name {
+      color: #667eea;
+      font-size: 18px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .input-group {
+      margin-bottom: 25px;
+    }
+    
+    label {
+      display: block;
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    
+    select {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .score-circle {
+      width: 200px;
+      height: 200px;
+      margin: 40px auto;
+      position: relative;
+    }
+    
+    .score-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    
+    .score-value {
+      font-size: 56px;
+      font-weight: bold;
+      color: #667eea;
+    }
+    
+    .score-label {
+      font-size: 14px;
+      color: #718096;
+    }
+    
+    .gaps-list {
+      margin-top: 30px;
+    }
+    
+    .gap-item {
+      padding: 15px;
+      border-left: 4px solid #f56565;
+      background: #fff5f5;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .gap-item.medium {
+      border-left-color: #ed8936;
+      background: #fffaf0;
+    }
+    
+    .gap-item.low {
+      border-left-color: #ecc94b;
+      background: #fffff0;
+    }
+    
+    .gap-type {
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 5px;
+    }
+    
+    .gap-message {
+      color: #718096;
+      font-size: 14px;
+    }
+    
+    #results {
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .card {
+        padding: 30px 20px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h2>Analyze Repository</h2>
+      <button class="back-btn" onclick="window.location.href='/repos.html'">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="card">
+      <h1>Repository Analysis</h1>
+      <div class="repo-name" id="repoName">
+        <i class="fa-solid fa-code"></i>
+        Loading...
+      </div>
+      
+      <div id="form">
+        <div class="input-group">
+          <label for="awesomeList">Select Awesome List</label>
+          <select id="awesomeList" required>
+            <option value="">Choose target awesome list...</option>
+            <option value="awesome-python">awesome-python</option>
+            <option value="awesome-javascript">awesome-javascript</option>
+            <option value="awesome-go">awesome-go</option>
+            <option value="awesome-rust">awesome-rust</option>
+            <option value="awesome-java">awesome-java</option>
+            <option value="awesome-react">awesome-react</option>
+            <option value="awesome-vue">awesome-vue</option>
+            <option value="awesome-nodejs">awesome-nodejs</option>
+            <option value="awesome-mcp-servers">awesome-mcp-servers</option>
+            <option value="awesome-selfhosted">awesome-selfhosted</option>
+            <option value="awesome-cli">awesome-cli</option>
+          </select>
+        </div>
+        
+        <button class="btn" id="analyzeBtn" onclick="analyzeRepo()">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          Analyze Repository
+        </button>
+      </div>
+      
+      <div id="results">
+        <div class="score-circle">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#e8e8f0" stroke-width="10"/>
+            <circle 
+              cx="100" 
+              cy="100" 
+              r="80" 
+              fill="none" 
+              stroke="#667eea" 
+              stroke-width="10"
+              stroke-dasharray="502.4"
+              stroke-dashoffset="502.4"
+              id="progress-circle"
+              transform="rotate(-90 100 100)"
+              style="transition: stroke-dashoffset 1s ease;"
+            />
+          </svg>
+          <div class="score-text">
+            <div class="score-value" id="scoreValue">0</div>
+            <div class="score-label">Score</div>
+          </div>
+        </div>
+        
+        <div class="gaps-list" id="gapsList"></div>
+        
+        <button class="btn" onclick="optimizeRepo()" style="width: 100%; justify-content: center; margin-top: 30px;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          Optimize Now
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const username = localStorage.getItem('username');
+    const repo = JSON.parse(localStorage.getItem('selectedRepo') || '{}');
+    
+    if (!username || !repo.url) {
+      window.location.href = '/repos.html';
+    }
+    
+    document.getElementById('repoName').innerHTML = `
+      <i class="fa-solid fa-code"></i>
+      ${repo.name}
+    `;
+    
+    async function analyzeRepo() {
+      const awesomeList = document.getElementById('awesomeList').value;
+      
+      if (!awesomeList) {
+        alert('Please select an awesome list');
+        return;
+      }
+      
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+      
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username,
+            repoUrl: repo.url,
+            awesomeList
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          displayResults(data);
+          localStorage.setItem('analysisResult', JSON.stringify(data));
+          localStorage.setItem('selectedAwesomeList', awesomeList);
+        } else {
+          alert(data.message || 'Analysis failed');
+          analyzeBtn.disabled = false;
+          analyzeBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Repository';
+        }
+      } catch (error) {
+        alert('Network error. Please try again.');
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Repository';
+      }
+    }
+    
+    function displayResults(data) {
+      document.getElementById('form').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      
+      animateScore(data.score);
+      
+      const gapsList = document.getElementById('gapsList');
+      
+      if (data.gaps && data.gaps.length > 0) {
+        gapsList.innerHTML = '<h3 style="margin-bottom: 20px; color: #2d3748;">Issues to Fix</h3>' +
+          data.gaps.map(gap => `
+            <div class="gap-item ${gap.severity}">
+              <div class="gap-type">${gap.type} (${gap.severity})</div>
+              <div class="gap-message">${gap.message}</div>
+            </div>
+          `).join('');
+      } else {
+        gapsList.innerHTML = '<p style="color: #48bb78; text-align: center;">No major issues found!</p>';
+      }
+    }
+    
+    function animateScore(score) {
+      const circle = document.getElementById('progress-circle');
+      const text = document.getElementById('scoreValue');
+      
+      const circumference = 2 * Math.PI * 80;
+      const offset = circumference - (score / 100) * circumference;
+      
+      setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+      }, 100);
+      
+      let current = 0;
+      const increment = score / 50;
+      const interval = setInterval(() => {
+        current += increment;
+        if (current >= score) {
+          current = score;
+          clearInterval(interval);
+        }
+        text.textContent = Math.floor(current);
+      }, 20);
+      
+      if (score >= 80) {
+        circle.style.stroke = '#48bb78';
+      } else if (score >= 60) {
+        circle.style.stroke = '#ed8936';
+      } else {
+        circle.style.stroke = '#f56565';
+      }
+    }
+    
+    function optimizeRepo() {
+      window.location.href = '/optimize.html';
+    }
+  </script>
+</body>
+</html>
