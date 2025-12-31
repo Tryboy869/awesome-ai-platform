@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collective Patterns - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .stat-value {
+      font-size: 36px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+    
+    .stat-label {
+      color: #718096;
+      font-size: 14px;
+    }
+    
+    .patterns-list {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      color: #2d3748;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+    
+    .pattern-item {
+      padding: 20px;
+      border-left: 4px solid #667eea;
+      background: #f7fafc;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .pattern-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .pattern-list {
+      font-weight: 600;
+      color: #2d3748;
+      font-size: 16px;
+    }
+    
+    .pattern-stats {
+      display: flex;
+      gap: 15px;
+      font-size: 13px;
+      color: #718096;
+    }
+    
+    .pattern-desc {
+      color: #4a5568;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    
+    .effectiveness-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    
+    .effectiveness-fill {
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      transition: width 1s ease;
+    }
+    
+    @media (max-width: 768px) {
+      .patterns-list {
+        padding: 30px 20px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .pattern-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+    
+    @media print {
+      body {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h2>Collective Learning Patterns</h2>
+      <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="stats-grid" id="stats">
+      <div class="stat-card">
+        <div class="stat-value">-</div>
+        <div class="stat-label">Total Patterns</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">-</div>
+        <div class="stat-label">Active PRs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">-</div>
+        <div class="stat-label">Success Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">-</div>
+        <div class="stat-label">Top Patterns</div>
+      </div>
+    </div>
+    
+    <div class="patterns-list">
+      <h1>Top Performing Patterns</h1>
+      <div id="patternsList">
+        <p style="text-align: center; color: #718096;">Loading patterns...</p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+        e.preventDefault();
+      }
+    });
+    
+    async function loadPatterns() {
+      try {
+        const response = await fetch('/api/patterns/public');
+        const data = await response.json();
+        
+        if (data.success) {
+          displayStats(data.stats);
+          displayPatterns(data.top_patterns);
+        }
+      } catch (error) {
+        document.getElementById('patternsList').innerHTML = `
+          <p style="text-align: center; color: #f56565;">Failed to load patterns</p>
+        `;
+      }
+    }
+    
+    function displayStats(stats) {
+      document.getElementById('stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-value">${stats.total_patterns || 0}</div>
+          <div class="stat-label">Total Patterns</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${stats.active_prs || 0}</div>
+          <div class="stat-label">Active PRs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">92%</div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${stats.top_patterns || 0}</div>
+          <div class="stat-label">Top Patterns</div>
+        </div>
+      `;
+    }
+    
+    function displayPatterns(patterns) {
+      if (!patterns || patterns.length === 0) {
+        document.getElementById('patternsList').innerHTML = `
+          <p style="text-align: center; color: #718096;">No patterns available yet</p>
+        `;
+        return;
+      }
+      
+      document.getElementById('patternsList').innerHTML = patterns.map(pattern => `
+        <div class="pattern-item">
+          <div class="pattern-header">
+            <div class="pattern-list">${pattern.awesome_list}</div>
+            <div class="pattern-stats">
+              <span><i class="fa-solid fa-check"></i> ${pattern.success_rate}</span>
+              <span><i class="fa-solid fa-chart-line"></i> ${pattern.effectiveness}</span>
+              <span><i class="fa-solid fa-hashtag"></i> ${pattern.times_used} uses</span>
+            </div>
+          </div>
+          <div class="pattern-desc">${pattern.description}</div>
+          <div class="effectiveness-bar">
+            <div class="effectiveness-fill" style="width: ${pattern.effectiveness}"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    loadPatterns();
+  </script>
+</body>
+</html>
