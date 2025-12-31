@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    
+    .settings-card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      color: #2d3748;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+    
+    .input-group {
+      margin-bottom: 25px;
+    }
+    
+    label {
+      display: block;
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    
+    select, input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    
+    select:focus, input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .message.error {
+      background: #fed7d7;
+      color: #c53030;
+      display: block;
+    }
+    
+    .message.success {
+      background: #c6f6d5;
+      color: #276749;
+      display: block;
+    }
+    
+    .help-text {
+      font-size: 13px;
+      color: #718096;
+      margin-top: 8px;
+    }
+    
+    @media (max-width: 768px) {
+      .settings-card {
+        padding: 30px 20px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h2>AI Provider Settings</h2>
+      <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="settings-card">
+      <h1>Configure AI Provider</h1>
+      
+      <div id="message" class="message"></div>
+      
+      <form id="settingsForm">
+        <div class="input-group">
+          <label for="provider">AI Provider</label>
+          <select id="provider" required>
+            <option value="">Select provider...</option>
+            <option value="openai">OpenAI (GPT-4)</option>
+            <option value="claude">Claude (Anthropic)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq (Fast & Free)</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+          <div class="help-text">Choose your AI provider. Groq is recommended for speed and free tier.</div>
+        </div>
+        
+        <div class="input-group">
+          <label for="apiKey">API Key</label>
+          <input 
+            type="password" 
+            id="apiKey" 
+            placeholder="Enter your API key" 
+            required
+          >
+          <div class="help-text">Your API key is encrypted and stored securely.</div>
+        </div>
+        
+        <div class="input-group">
+          <label for="model">Model</label>
+          <select id="model" required>
+            <option value="">Select provider first...</option>
+          </select>
+          <div class="help-text">Available models will load after selecting provider.</div>
+        </div>
+        
+        <button type="submit" class="btn" id="submitBtn">
+          <i class="fa-solid fa-save"></i>
+          Save Configuration
+        </button>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    const username = localStorage.getItem('username');
+    
+    if (!username) {
+      window.location.href = '/login.html';
+    }
+    
+    const providerModels = {
+      openai: ['gpt-4-turbo', 'gpt-4', 'gpt-3.5-turbo'],
+      claude: ['claude-sonnet-4-20250514', 'claude-opus-4-20250514', 'claude-haiku-4-5-20251001'],
+      gemini: ['gemini-pro', 'gemini-pro-vision'],
+      groq: ['llama-3.3-70b-versatile', 'llama-3.1-70b-versatile', 'mixtral-8x7b-32768'],
+      openrouter: ['openai/gpt-4-turbo', 'anthropic/claude-3-opus', 'google/gemini-pro']
+    };
+    
+    const providerSelect = document.getElementById('provider');
+    const modelSelect = document.getElementById('model');
+    const form = document.getElementById('settingsForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const messageDiv = document.getElementById('message');
+    
+    providerSelect.addEventListener('change', () => {
+      const provider = providerSelect.value;
+      
+      if (provider && providerModels[provider]) {
+        modelSelect.innerHTML = '<option value="">Select model...</option>';
+        providerModels[provider].forEach(model => {
+          const option = document.createElement('option');
+          option.value = model;
+          option.textContent = model;
+          modelSelect.appendChild(option);
+        });
+      } else {
+        modelSelect.innerHTML = '<option value="">Select provider first...</option>';
+      }
+    });
+    
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      setTimeout(() => {
+        messageDiv.className = 'message';
+      }, 5000);
+    }
+    
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const provider = providerSelect.value;
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const model = modelSelect.value;
+      
+      if (!provider || !apiKey || !model) {
+        showMessage('Please fill all fields', 'error');
+        return;
+      }
+      
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      
+      try {
+        const response = await fetch('/api/settings/ai', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username,
+            provider,
+            apiKey,
+            model
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage('Configuration saved successfully!', 'success');
+          
+          const user = JSON.parse(localStorage.getItem('user') || '{}');
+          user.ai_provider = provider;
+          user.ai_model = model;
+          localStorage.setItem('user', JSON.stringify(user));
+          
+          setTimeout(() => {
+            window.location.href = '/dashboard.html';
+          }, 1500);
+        } else {
+          showMessage(data.message || 'Failed to save configuration', 'error');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-save"></i> Save Configuration';
+        }
+      } catch (error) {
+        showMessage('Network error. Please try again.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-save"></i> Save Configuration';
+      }
+    });
+  </script>
+</body>
+</html>
