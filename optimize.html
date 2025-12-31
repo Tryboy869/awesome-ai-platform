@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimize Repository - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      color: #2d3748;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .preview-section {
+      margin-top: 30px;
+    }
+    
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .preview-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2d3748;
+    }
+    
+    .preview-content {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    
+    @media (max-width: 768px) {
+      .card {
+        padding: 30px 20px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .actions {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h2>Optimize Repository</h2>
+      <button class="back-btn" onclick="window.location.href='/analyze.html'">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="card">
+      <h1>Repository Optimization</h1>
+      
+      <div id="loading" class="loading">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
+        <p style="margin-top: 20px; font-size: 18px; color: #718096;">AI is generating optimizations...</p>
+        <p style="margin-top: 10px; font-size: 14px; color: #a0aec0;">This may take 30-60 seconds</p>
+      </div>
+      
+      <div id="results" style="display: none;">
+        <div class="preview-section">
+          <div class="preview-header">
+            <div class="preview-title">Optimized README.md</div>
+          </div>
+          <div class="preview-content" id="readmePreview"></div>
+        </div>
+        
+        <div class="preview-section">
+          <div class="preview-header">
+            <div class="preview-title">PR Title</div>
+          </div>
+          <div class="preview-content" id="prTitle"></div>
+        </div>
+        
+        <div class="preview-section">
+          <div class="preview-header">
+            <div class="preview-title">PR Description</div>
+          </div>
+          <div class="preview-content" id="prDescription"></div>
+        </div>
+        
+        <div class="actions">
+          <button class="btn" onclick="submitPR()" id="submitBtn">
+            <i class="fa-solid fa-code-pull-request"></i>
+            Submit Pull Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const username = localStorage.getItem('username');
+    const repo = JSON.parse(localStorage.getItem('selectedRepo') || '{}');
+    const awesomeList = localStorage.getItem('selectedAwesomeList');
+    
+    if (!username || !repo.url || !awesomeList) {
+      window.location.href = '/repos.html';
+    }
+    
+    let optimizations = null;
+    
+    async function generateOptimizations() {
+      try {
+        const response = await fetch('/api/optimize', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username,
+            repoUrl: repo.url,
+            awesomeList
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          optimizations = data.optimizations;
+          displayOptimizations(data.optimizations);
+        } else {
+          document.getElementById('loading').innerHTML = `
+            <i class="fa-solid fa-exclamation-circle" style="font-size: 48px; color: #f56565;"></i>
+            <p style="margin-top: 20px; font-size: 18px; color: #718096;">${data.message || 'Optimization failed'}</p>
+          `;
+        }
+      } catch (error) {
+        document.getElementById('loading').innerHTML = `
+          <i class="fa-solid fa-exclamation-circle" style="font-size: 48px; color: #f56565;"></i>
+          <p style="margin-top: 20px; font-size: 18px; color: #718096;">Network error. Please try again.</p>
+        `;
+      }
+    }
+    
+    function displayOptimizations(opts) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      
+      document.getElementById('readmePreview').textContent = opts.readme || 'No README optimization';
+      document.getElementById('prTitle').textContent = opts.prTitle || 'No title';
+      document.getElementById('prDescription').textContent = opts.prDescription || 'No description';
+    }
+    
+    async function submitPR() {
+      if (!optimizations) {
+        alert('No optimizations available');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting PR...';
+      
+      try {
+        const response = await fetch('/api/submit-pr', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username,
+            repoUrl: repo.url,
+            awesomeList,
+            optimizations
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alert('PR submitted successfully! Redirecting to monitoring...');
+          localStorage.setItem('latestPR', JSON.stringify({
+            id: data.pr_id,
+            url: data.pr_url
+          }));
+          window.location.href = '/monitoring.html';
+        } else {
+          alert(data.message || 'PR submission failed');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-code-pull-request"></i> Submit Pull Request';
+        }
+      } catch (error) {
+        alert('Network error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-code-pull-request"></i> Submit Pull Request';
+      }
+    }
+    
+    generateOptimizations();
+  </script>
+</body>
+</html>
