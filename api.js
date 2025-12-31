@@ -305,11 +305,17 @@ class PRMonitor {
     try {
       const activePRs = await this.backend.getActivePRsForMonitoring();
       
-      securityLogger.info('PR_MONITOR_CYCLE', {
-        activePRs: activePRs.length
+      // Filtrer les PRs invalides pour éviter les erreurs
+      const validPRs = (activePRs || []).filter(pr => {
+        return pr && pr.id && pr.pr_url && typeof pr === 'object';
       });
       
-      for (const pr of activePRs) {
+      securityLogger.info('PR_MONITOR_CYCLE', {
+        totalPRs: activePRs ? activePRs.length : 0,
+        validPRs: validPRs.length
+      });
+      
+      for (const pr of validPRs) {
         try {
           const result = await this.backend.checkPRAndAutoCorrect(pr.id);
           
@@ -320,17 +326,19 @@ class PRMonitor {
         } catch (error) {
           securityLogger.error('PR_CHECK_ERROR', {
             prId: pr.id,
-            error: error.message
+            error: error.message,
+            stack: error.stack
           });
         }
       }
       
-      if (activePRs.length === 0 && this.isRunning) {
+      if (validPRs.length === 0 && this.isRunning) {
         this.stop();
       }
     } catch (error) {
       securityLogger.error('PR_MONITOR_ERROR', {
-        error: error.message
+        error: error.message,
+        stack: error.stack
       });
     }
   }
