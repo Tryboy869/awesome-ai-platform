@@ -179,11 +179,11 @@ class DatabaseService {
       return { id, github_username: userData.github_username };
     }
     
-    await this.client.execute({
-      sql: `INSERT INTO users (id, github_username, github_token_encrypted, github_token_iv, github_token_auth_tag, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [id, userData.github_username, tokenEnc, tokenIv, tokenTag, Date.now(), Date.now()]
-    });
+    await this.client.execute(
+      `INSERT INTO users (id, github_username, github_token_encrypted, github_token_iv, github_token_auth_tag, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, userData.github_username, tokenEnc, tokenIv, tokenTag, Date.now(), Date.now()]
+    );
     
     return { id, github_username: userData.github_username };
   }
@@ -209,10 +209,10 @@ class DatabaseService {
       return null;
     }
     
-    const result = await this.client.execute({
-      sql: 'SELECT * FROM users WHERE github_username = ?',
-      args: [username]
-    });
+    const result = await this.client.execute(
+      'SELECT * FROM users WHERE github_username = ?',
+      [username]
+    );
     
     if (result.rows.length === 0) return null;
     
@@ -255,10 +255,10 @@ class DatabaseService {
     const setParts = Object.keys(updates).map(k => `${k} = ?`).join(', ');
     const values = [...Object.values(updates), username];
     
-    await this.client.execute({
-      sql: `UPDATE users SET ${setParts} WHERE github_username = ?`,
-      args: values
-    });
+    await this.client.execute(
+      `UPDATE users SET ${setParts} WHERE github_username = ?`,
+      values
+    );
     
     return true;
   }
@@ -276,11 +276,11 @@ class DatabaseService {
       return { id };
     }
     
-    await this.client.execute({
-      sql: `INSERT INTO repos (id, user_id, github_repo_url, repo_name, score, optimized, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [id, repoData.user_id, repoData.github_repo_url, repoData.repo_name, repoData.score || 0, repoData.optimized || 0, Date.now()]
-    });
+    await this.client.execute(
+      `INSERT INTO repos (id, user_id, github_repo_url, repo_name, score, optimized, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, repoData.user_id, repoData.github_repo_url, repoData.repo_name, repoData.score || 0, repoData.optimized || 0, Date.now()]
+    );
     
     return { id };
   }
@@ -290,10 +290,10 @@ class DatabaseService {
       return Array.from(this.memoryStore.repos.values()).filter(r => r.user_id === userId);
     }
     
-    const result = await this.client.execute({
-      sql: 'SELECT * FROM repos WHERE user_id = ? ORDER BY created_at DESC',
-      args: [userId]
-    });
+    const result = await this.client.execute(
+      'SELECT * FROM repos WHERE user_id = ? ORDER BY created_at DESC',
+      [userId]
+    );
     
     return result.rows;
   }
@@ -313,10 +313,10 @@ class DatabaseService {
       return { id };
     }
     
-    await this.client.execute({
-      sql: `INSERT INTO prs (id, user_id, repo_id, awesome_list, pr_url, status, attempts, credits_consumed, original_content, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [
+    await this.client.execute(
+      `INSERT INTO prs (id, user_id, repo_id, awesome_list, pr_url, status, attempts, credits_consumed, original_content, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
         id,
         prData.user_id,
         prData.repo_id,
@@ -328,7 +328,7 @@ class DatabaseService {
         JSON.stringify(prData.original_content || {}),
         Date.now()
       ]
-    });
+    );
     
     return { id };
   }
@@ -338,16 +338,20 @@ class DatabaseService {
       return this.memoryStore.prs.get(prId);
     }
     
-    const result = await this.client.execute({
-      sql: 'SELECT * FROM prs WHERE id = ?',
-      args: [prId]
-    });
+    const result = await this.client.execute(
+      'SELECT * FROM prs WHERE id = ?',
+      [prId]
+    );
     
     if (result.rows.length === 0) return null;
     
     const pr = result.rows[0];
     if (pr.original_content) {
-      pr.original_content = JSON.parse(pr.original_content);
+      try {
+        pr.original_content = JSON.parse(pr.original_content);
+      } catch (error) {
+        pr.original_content = {};
+      }
     }
     return pr;
   }
@@ -357,14 +361,18 @@ class DatabaseService {
       return Array.from(this.memoryStore.prs.values()).filter(p => p.user_id === userId);
     }
     
-    const result = await this.client.execute({
-      sql: 'SELECT * FROM prs WHERE user_id = ? ORDER BY created_at DESC',
-      args: [userId]
-    });
+    const result = await this.client.execute(
+      'SELECT * FROM prs WHERE user_id = ? ORDER BY created_at DESC',
+      [userId]
+    );
     
     return result.rows.map(pr => {
       if (pr.original_content) {
-        pr.original_content = JSON.parse(pr.original_content);
+        try {
+          pr.original_content = JSON.parse(pr.original_content);
+        } catch (error) {
+          pr.original_content = {};
+        }
       }
       return pr;
     });
@@ -375,16 +383,32 @@ class DatabaseService {
       return Array.from(this.memoryStore.prs.values()).filter(p => p.status === 'pending');
     }
     
-    const result = await this.client.execute({
-      sql: "SELECT * FROM prs WHERE status = 'pending'"
-    });
-    
-    return result.rows.map(pr => {
-      if (pr.original_content) {
-        pr.original_content = JSON.parse(pr.original_content);
+    try {
+      const result = await this.client.execute(
+        "SELECT * FROM prs WHERE status = 'pending'"
+      );
+      
+      if (!result || !result.rows) {
+        return [];
       }
-      return pr;
-    });
+      
+      return result.rows.map(pr => {
+        try {
+          if (pr.original_content && typeof pr.original_content === 'string') {
+            pr.original_content = JSON.parse(pr.original_content);
+          } else if (!pr.original_content) {
+            pr.original_content = {};
+          }
+        } catch (error) {
+          console.error('Failed to parse original_content for PR:', pr.id, error.message);
+          pr.original_content = {};
+        }
+        return pr;
+      });
+    } catch (error) {
+      console.error('Failed to get active PRs:', error.message);
+      return [];
+    }
   }
   
   async updatePR(prId, updates) {
@@ -399,10 +423,10 @@ class DatabaseService {
     const setParts = Object.keys(updates).map(k => `${k} = ?`).join(', ');
     const values = [...Object.values(updates), prId];
     
-    await this.client.execute({
-      sql: `UPDATE prs SET ${setParts} WHERE id = ?`,
-      args: values
-    });
+    await this.client.execute(
+      `UPDATE prs SET ${setParts} WHERE id = ?`,
+      values
+    );
     
     return true;
   }
@@ -421,10 +445,10 @@ class DatabaseService {
       return { id };
     }
     
-    await this.client.execute({
-      sql: `INSERT INTO patterns (id, awesome_list, pattern_type, pattern_description, effectiveness_score, times_used, success_rate, avg_merge_time, metadata, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [
+    await this.client.execute(
+      `INSERT INTO patterns (id, awesome_list, pattern_type, pattern_description, effectiveness_score, times_used, success_rate, avg_merge_time, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
         id,
         patternData.awesome_list,
         patternData.pattern_type || 'generic',
@@ -437,7 +461,7 @@ class DatabaseService {
         Date.now(),
         Date.now()
       ]
-    });
+    );
     
     return { id };
   }
@@ -449,14 +473,18 @@ class DatabaseService {
         .sort((a, b) => b.effectiveness_score - a.effectiveness_score);
     }
     
-    const result = await this.client.execute({
-      sql: `SELECT * FROM patterns WHERE awesome_list = ? OR pattern_type = 'generic' ORDER BY effectiveness_score DESC`,
-      args: [awesomeList]
-    });
+    const result = await this.client.execute(
+      `SELECT * FROM patterns WHERE awesome_list = ? OR pattern_type = 'generic' ORDER BY effectiveness_score DESC`,
+      [awesomeList]
+    );
     
     return result.rows.map(p => {
       if (p.metadata) {
-        p.metadata = JSON.parse(p.metadata);
+        try {
+          p.metadata = JSON.parse(p.metadata);
+        } catch (error) {
+          p.metadata = {};
+        }
       }
       return p;
     });
@@ -468,13 +496,17 @@ class DatabaseService {
         .sort((a, b) => b.effectiveness_score - a.effectiveness_score);
     }
     
-    const result = await this.client.execute({
-      sql: 'SELECT * FROM patterns ORDER BY effectiveness_score DESC'
-    });
+    const result = await this.client.execute(
+      'SELECT * FROM patterns ORDER BY effectiveness_score DESC'
+    );
     
     return result.rows.map(p => {
       if (p.metadata) {
-        p.metadata = JSON.parse(p.metadata);
+        try {
+          p.metadata = JSON.parse(p.metadata);
+        } catch (error) {
+          p.metadata = {};
+        }
       }
       return p;
     });
@@ -498,10 +530,10 @@ class DatabaseService {
     const setParts = Object.keys(updates).map(k => `${k} = ?`).join(', ');
     const values = [...Object.values(updates), patternId];
     
-    await this.client.execute({
-      sql: `UPDATE patterns SET ${setParts} WHERE id = ?`,
-      args: values
-    });
+    await this.client.execute(
+      `UPDATE patterns SET ${setParts} WHERE id = ?`,
+      values
+    );
     
     return true;
   }
