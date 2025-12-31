@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Repositories - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #718096;
+    }
+    
+    .repos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    
+    .repo-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+    
+    .repo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    
+    .repo-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    
+    .repo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+    }
+    
+    .repo-info {
+      flex: 1;
+    }
+    
+    .repo-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+    
+    .repo-desc {
+      color: #718096;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 15px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .repo-meta {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #718096;
+    }
+    
+    .meta-item i {
+      color: #667eea;
+    }
+    
+    .analyze-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .analyze-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    @media (max-width: 768px) {
+      .repos-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h2>My Repositories</h2>
+      <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div id="loading" class="loading">
+      <i class="fa-solid fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
+      <p style="margin-top: 20px; font-size: 18px;">Loading your repositories...</p>
+    </div>
+    
+    <div id="reposGrid" class="repos-grid" style="display: none;"></div>
+  </div>
+  
+  <script>
+    const username = localStorage.getItem('username');
+    
+    if (!username) {
+      window.location.href = '/login.html';
+    }
+    
+    async function loadRepos() {
+      try {
+        const response = await fetch(`/api/repos/${username}`);
+        const data = await response.json();
+        
+        if (data.success && data.repos) {
+          displayRepos(data.repos);
+        } else {
+          document.getElementById('loading').innerHTML = `
+            <i class="fa-solid fa-exclamation-circle" style="font-size: 48px; color: #f56565;"></i>
+            <p style="margin-top: 20px; font-size: 18px;">Failed to load repositories</p>
+          `;
+        }
+      } catch (error) {
+        document.getElementById('loading').innerHTML = `
+          <i class="fa-solid fa-exclamation-circle" style="font-size: 48px; color: #f56565;"></i>
+          <p style="margin-top: 20px; font-size: 18px;">Network error. Please try again.</p>
+        `;
+      }
+    }
+    
+    function displayRepos(repos) {
+      document.getElementById('loading').style.display = 'none';
+      const grid = document.getElementById('reposGrid');
+      grid.style.display = 'grid';
+      
+      if (repos.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #718096;">No repositories found</p>';
+        return;
+      }
+      
+      grid.innerHTML = repos.map(repo => `
+        <div class="repo-card">
+          <div class="repo-header">
+            <div class="repo-icon">
+              <i class="fa-solid fa-code"></i>
+            </div>
+            <div class="repo-info">
+              <div class="repo-name">${repo.name}</div>
+            </div>
+          </div>
+          
+          <div class="repo-desc">${repo.description || 'No description'}</div>
+          
+          <div class="repo-meta">
+            <div class="meta-item">
+              <i class="fa-solid fa-star"></i>
+              ${repo.stars}
+            </div>
+            ${repo.language ? `
+              <div class="meta-item">
+                <i class="fa-solid fa-code"></i>
+                ${repo.language}
+              </div>
+            ` : ''}
+            ${repo.license ? `
+              <div class="meta-item">
+                <i class="fa-solid fa-balance-scale"></i>
+                ${repo.license}
+              </div>
+            ` : ''}
+          </div>
+          
+          <button class="analyze-btn" onclick="analyzeRepo('${repo.html_url}', '${repo.name}')">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            Analyze for Awesome Lists
+          </button>
+        </div>
+      `).join('');
+    }
+    
+    function analyzeRepo(repoUrl, repoName) {
+      localStorage.setItem('selectedRepo', JSON.stringify({ url: repoUrl, name: repoName }));
+      window.location.href = '/analyze.html';
+    }
+    
+    loadRepos();
+  </script>
+</body>
+</html>
