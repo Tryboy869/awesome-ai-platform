@@ -943,14 +943,25 @@ export class BackendService {
     const validation = await this.validateGitHubToken(token);
     
     if (!validation.valid) {
-      throw new Error('Invalid GitHub token');
+      console.error('GitHub token validation failed:', validation.error);
+      throw new Error(validation.error || 'Invalid GitHub token');
     }
+    
+    if (!validation.username) {
+      console.error('No username in validation result:', validation);
+      throw new Error('GitHub username not found');
+    }
+    
+    console.log('GitHub validation successful:', validation.username);
     
     const existingUser = await this.db.getUser(validation.username);
     
     if (existingUser) {
+      console.log('User already exists:', validation.username);
       return existingUser;
     }
+    
+    console.log('Creating new user:', validation.username);
     
     const newUser = await this.db.createUser({
       github_username: validation.username,
