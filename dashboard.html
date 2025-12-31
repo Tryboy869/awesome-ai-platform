@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Awesome AI Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f7fafc;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .username {
+      font-size: 24px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .credits-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    .action-card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .action-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .action-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: white;
+      font-size: 24px;
+    }
+    
+    .action-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+    
+    .action-desc {
+      color: #718096;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .stat-value {
+      font-size: 36px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+    
+    .stat-label {
+      color: #718096;
+      font-size: 14px;
+    }
+    
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .username {
+        font-size: 20px;
+      }
+      
+      .quick-actions,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <div class="username">
+        <i class="fa-brands fa-github"></i>
+        <span id="usernameDisplay">Loading...</span>
+      </div>
+      <div class="credits-badge" id="creditsBadge">
+        Credits: -/3
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="statRepos">-</div>
+        <div class="stat-label">Repositories</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statPRs">-</div>
+        <div class="stat-label">PRs Submitted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statMerged">-</div>
+        <div class="stat-label">Merged</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statPending">-</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+    
+    <div class="quick-actions">
+      <div class="action-card" onclick="window.location.href='/settings.html'">
+        <div class="action-icon">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="action-title">Configure AI</div>
+        <div class="action-desc">Set up your AI provider and API key</div>
+      </div>
+      
+      <div class="action-card" onclick="window.location.href='/repos.html'">
+        <div class="action-icon">
+          <i class="fa-brands fa-github"></i>
+        </div>
+        <div class="action-title">My Repositories</div>
+        <div class="action-desc">Browse and analyze your GitHub repos</div>
+      </div>
+      
+      <div class="action-card" onclick="window.location.href='/monitoring.html'">
+        <div class="action-icon">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="action-title">Monitor PRs</div>
+        <div class="action-desc">Track your awesome list submissions</div>
+      </div>
+      
+      <div class="action-card" onclick="window.location.href='/patterns.html'">
+        <div class="action-icon">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div class="action-title">Patterns</div>
+        <div class="action-desc">Explore collective learning patterns</div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const username = localStorage.getItem('username');
+    
+    if (!username) {
+      window.location.href = '/login.html';
+    }
+    
+    document.getElementById('usernameDisplay').textContent = username;
+    
+    const creditsUsed = user.credits_used || 0;
+    const creditsLimit = user.credits_limit || 3;
+    document.getElementById('creditsBadge').textContent = `Credits: ${creditsUsed}/${creditsLimit}`;
+    
+    document.getElementById('statRepos').textContent = '-';
+    document.getElementById('statPRs').textContent = '-';
+    document.getElementById('statMerged').textContent = '-';
+    document.getElementById('statPending').textContent = '-';
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+        e.preventDefault();
+        const key = prompt('Enter admin key:');
+        if (key) {
+          fetch('/api/admin/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ adminKey: key })
+          })
+          .then(r => r.json())
+          .then(data => {
+            if (data.valid) {
+              localStorage.setItem('adminKey', key);
+              window.location.href = '/admin.html';
+            } else {
+              alert('Invalid admin key');
+            }
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
