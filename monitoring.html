@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PR Monitoring - Awesome AI Platform</title>
+  <title>Monitor PRs - Awesome AI Platform</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * {
@@ -11,196 +11,300 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f7fafc;
-      min-height: 100vh;
-    }
-    
-    .header {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      min-height: 100vh;
       padding: 20px;
     }
-    
-    .header-content {
+
+    .container {
       max-width: 1200px;
       margin: 0 auto;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 15px 25px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-back {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-back:hover {
+      background: #f7fafc;
+    }
+
+    .header-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    
-    .back-btn {
-      background: rgba(255,255,255,0.2);
+
+    h1 {
+      font-size: 32px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
       border: none;
       padding: 10px 20px;
       border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.3s ease;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    
-    .container {
-      max-width: 1200px;
-      margin: 40px auto;
-      padding: 0 20px;
+
+    .refresh-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
     }
-    
+
+    .prs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
     .pr-card {
-      background: white;
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
       padding: 30px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
     }
-    
+
+    .pr-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+    }
+
     .pr-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 15px;
+      gap: 20px;
     }
-    
+
+    .pr-info {
+      flex: 1;
+    }
+
     .pr-title {
       font-size: 20px;
       font-weight: 600;
       color: #2d3748;
-      flex: 1;
+      margin-bottom: 8px;
     }
-    
+
+    .pr-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 13px;
+      color: #718096;
+    }
+
+    .pr-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .status-badge {
       padding: 8px 16px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: 600;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
-    
-    .status-badge.pending {
-      background: #fef5e7;
-      color: #ed8936;
+
+    .status-pending {
+      background: #feebc8;
+      color: #c05621;
     }
-    
-    .status-badge.merged {
-      background: #d4edda;
-      color: #48bb78;
+
+    .status-merged {
+      background: #c6f6d5;
+      color: #22543d;
     }
-    
-    .status-badge.rejected {
-      background: #f8d7da;
-      color: #f56565;
+
+    .status-rejected {
+      background: #fed7d7;
+      color: #c53030;
     }
-    
+
+    .pr-timeline {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    .timeline-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 15px;
+    }
+
     .timeline {
       position: relative;
-      padding-left: 40px;
-      margin-top: 30px;
+      padding-left: 30px;
     }
-    
+
     .timeline::before {
       content: '';
       position: absolute;
-      left: 12px;
+      left: 6px;
       top: 0;
       bottom: 0;
       width: 2px;
       background: #e2e8f0;
     }
-    
+
     .timeline-item {
       position: relative;
-      margin-bottom: 30px;
+      margin-bottom: 20px;
     }
-    
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
     .timeline-icon {
       position: absolute;
-      left: -40px;
-      width: 32px;
-      height: 32px;
+      left: -30px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: white;
       border: 3px solid #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       z-index: 1;
     }
-    
+
     .timeline-icon.success {
       background: #48bb78;
       border-color: #48bb78;
-      color: white;
     }
-    
+
     .timeline-icon.pending {
       background: #ed8936;
       border-color: #ed8936;
-      color: white;
       animation: pulse 2s infinite;
     }
-    
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.5; }
     }
-    
+
     .timeline-content {
-      background: #f7fafc;
-      padding: 15px;
-      border-radius: 8px;
-    }
-    
-    .timeline-title {
-      font-weight: 600;
-      color: #2d3748;
-      margin-bottom: 5px;
-    }
-    
-    .timeline-desc {
-      color: #718096;
       font-size: 14px;
-      line-height: 1.5;
+      color: #4a5568;
     }
-    
-    .timestamp {
+
+    .timeline-time {
       font-size: 12px;
       color: #a0aec0;
-      margin-top: 8px;
+      margin-top: 4px;
     }
-    
-    .pr-link {
+
+    .btn-view-pr {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 8px 16px;
+      background: white;
       color: #667eea;
-      text-decoration: none;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: 600;
-      margin-top: 20px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      margin-top: 15px;
     }
-    
-    .pr-link:hover {
-      text-decoration: underline;
+
+    .btn-view-pr:hover {
+      background: #f7fafc;
     }
-    
+
     .empty-state {
       text-align: center;
-      padding: 60px 20px;
+      padding: 80px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
       color: #718096;
     }
-    
+
+    .empty-state i {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
     @media (max-width: 768px) {
-      .pr-card {
-        padding: 20px;
+      .header-section {
+        flex-direction: column;
+        gap: 15px;
       }
-      
+
+      h1 {
+        font-size: 28px;
+      }
+
       .pr-header {
         flex-direction: column;
       }
@@ -208,119 +312,156 @@
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="header-content">
-      <h2>PR Monitoring</h2>
-      <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/dashboard" class="navbar-brand">
+        <i class="fa-solid fa-rocket"></i>
+        Awesome AI
+      </a>
+      <a href="/dashboard" class="btn-back">
         <i class="fa-solid fa-arrow-left"></i>
         Back
+      </a>
+    </nav>
+
+    <div class="header-section">
+      <h1>
+        <i class="fa-solid fa-chart-line"></i>
+        Monitor Pull Requests
+      </h1>
+      <button class="refresh-btn" onclick="loadPRs()">
+        <i class="fa-solid fa-rotate"></i>
+        Refresh
       </button>
     </div>
-  </div>
-  
-  <div class="container">
-    <div id="loading" class="empty-state">
-      <i class="fa-solid fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
-      <p style="margin-top: 20px; font-size: 18px;">Loading PRs...</p>
+
+    <div id="prs-list" class="prs-list"></div>
+
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <i class="fa-solid fa-inbox"></i>
+      <h2>No Pull Requests Yet</h2>
+      <p>Start by analyzing a repository and submitting a PR!</p>
     </div>
-    
-    <div id="prs-container" style="display: none;"></div>
   </div>
-  
+
   <script>
-    const username = localStorage.getItem('username');
-    
-    if (!username) {
-      window.location.href = '/login.html';
+    const userId = localStorage.getItem('userId');
+
+    if (!userId) {
+      window.location.href = '/login';
     }
-    
-    function displayPRs(prs) {
-      document.getElementById('loading').style.display = 'none';
-      const container = document.getElementById('prs-container');
-      container.style.display = 'block';
-      
-      if (prs.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <i class="fa-solid fa-inbox" style="font-size: 48px; color: #cbd5e0;"></i>
-            <p style="margin-top: 20px; font-size: 18px;">No PRs yet</p>
-            <p style="margin-top: 10px; font-size: 14px;">Submit your first PR to see it here</p>
-          </div>
-        `;
-        return;
+
+    async function loadPRs() {
+      try {
+        const response = await fetch(`/api/prs/${userId}`);
+        const data = await response.json();
+
+        if (data.success && data.prs.length > 0) {
+          displayPRs(data.prs);
+        } else {
+          document.getElementById('empty-state').style.display = 'block';
+          document.getElementById('prs-list').innerHTML = '';
+        }
+      } catch (error) {
+        console.error('Failed to load PRs:', error);
       }
-      
-      container.innerHTML = prs.map(pr => `
-        <div class="pr-card">
-          <div class="pr-header">
-            <div class="pr-title">${pr.awesome_list}</div>
-            <div class="status-badge ${pr.status}">
-              <i class="fa-solid fa-${pr.status === 'merged' ? 'check' : pr.status === 'pending' ? 'clock' : 'times'}"></i>
-              ${pr.status.toUpperCase()}
-            </div>
-          </div>
-          
-          <div class="timeline">
-            <div class="timeline-item">
-              <div class="timeline-icon success">
-                <i class="fa-solid fa-check"></i>
-              </div>
-              <div class="timeline-content">
-                <div class="timeline-title">PR Created</div>
-                <div class="timeline-desc">Successfully submitted to ${pr.awesome_list}</div>
-                <div class="timestamp">${new Date(pr.created_at).toLocaleString()}</div>
-              </div>
-            </div>
-            
-            <div class="timeline-item">
-              <div class="timeline-icon ${pr.status === 'pending' ? 'pending' : 'success'}">
-                <i class="fa-solid fa-${pr.status === 'pending' ? 'clock' : 'check'}"></i>
-              </div>
-              <div class="timeline-content">
-                <div class="timeline-title">${pr.status === 'pending' ? 'Under Review' : pr.status === 'merged' ? 'Merged' : 'Closed'}</div>
-                <div class="timeline-desc">
-                  ${pr.status === 'pending' ? 'Waiting for maintainer feedback' : 
-                    pr.status === 'merged' ? 'PR successfully merged!' : 
-                    'PR was closed after ' + pr.attempts + ' attempts'}
-                </div>
-                <div class="timestamp">${pr.status === 'pending' ? 'Current' : new Date(pr.merged_at || Date.now()).toLocaleString()}</div>
-              </div>
-            </div>
-            
-            ${pr.attempts > 1 ? `
-              <div class="timeline-item">
-                <div class="timeline-icon">
-                  <i class="fa-solid fa-arrows-rotate"></i>
-                </div>
-                <div class="timeline-content">
-                  <div class="timeline-title">Auto-Corrections</div>
-                  <div class="timeline-desc">${pr.attempts - 1} corrections applied based on feedback</div>
+    }
+
+    function displayPRs(prs) {
+      document.getElementById('empty-state').style.display = 'none';
+
+      const prsList = document.getElementById('prs-list');
+      prsList.innerHTML = prs.map(pr => {
+        const statusClass = pr.status === 'merged' ? 'status-merged' : 
+                           pr.status === 'rejected' ? 'status-rejected' : 
+                           'status-pending';
+
+        const statusIcon = pr.status === 'merged' ? 'fa-check-circle' : 
+                          pr.status === 'rejected' ? 'fa-times-circle' : 
+                          'fa-clock';
+
+        const statusText = pr.status === 'merged' ? 'Merged' : 
+                          pr.status === 'rejected' ? 'Rejected' : 
+                          'Pending Review';
+
+        return `
+          <div class="pr-card">
+            <div class="pr-header">
+              <div class="pr-info">
+                <div class="pr-title">${pr.awesome_list}</div>
+                <div class="pr-meta">
+                  <span class="pr-meta-item">
+                    <i class="fa-solid fa-calendar"></i>
+                    ${new Date(pr.created_at).toLocaleDateString()}
+                  </span>
+                  <span class="pr-meta-item">
+                    <i class="fa-solid fa-rotate"></i>
+                    ${pr.attempts} attempt${pr.attempts > 1 ? 's' : ''}
+                  </span>
+                  ${pr.credits_consumed > 0 ? `
+                    <span class="pr-meta-item">
+                      <i class="fa-solid fa-coins"></i>
+                      ${pr.credits_consumed} credit${pr.credits_consumed > 1 ? 's' : ''}
+                    </span>
+                  ` : ''}
                 </div>
               </div>
+              <div class="status-badge ${statusClass}">
+                <i class="fa-solid ${statusIcon}"></i>
+                ${statusText}
+              </div>
+            </div>
+
+            <div class="pr-timeline">
+              <div class="timeline-title">Timeline</div>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-icon success"></div>
+                  <div class="timeline-content">PR Created</div>
+                  <div class="timeline-time">${new Date(pr.created_at).toLocaleString()}</div>
+                </div>
+
+                ${pr.status === 'pending' ? `
+                  <div class="timeline-item">
+                    <div class="timeline-icon pending"></div>
+                    <div class="timeline-content">Under Review (checking every 5 min)</div>
+                    <div class="timeline-time">Current</div>
+                  </div>
+                ` : ''}
+
+                ${pr.status === 'merged' ? `
+                  <div class="timeline-item">
+                    <div class="timeline-icon success"></div>
+                    <div class="timeline-content">PR Merged Successfully!</div>
+                    <div class="timeline-time">${new Date(pr.merged_at).toLocaleString()}</div>
+                  </div>
+                ` : ''}
+
+                ${pr.status === 'rejected' ? `
+                  <div class="timeline-item">
+                    <div class="timeline-icon"></div>
+                    <div class="timeline-content">PR Closed after ${pr.attempts} attempts</div>
+                    <div class="timeline-time">Max attempts reached</div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            ${pr.pr_url ? `
+              <a href="${pr.pr_url}" target="_blank" class="btn-view-pr">
+                <i class="fa-solid fa-external-link"></i>
+                View PR on GitHub
+              </a>
             ` : ''}
           </div>
-          
-          <a href="${pr.pr_url}" target="_blank" class="pr-link">
-            <i class="fa-brands fa-github"></i>
-            View PR on GitHub
-          </a>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
-    
-    displayPRs([
-      {
-        id: 'pr_1',
-        awesome_list: 'awesome-python',
-        pr_url: 'https://github.com/vinta/awesome-python/pulls/1234',
-        status: 'pending',
-        attempts: 1,
-        created_at: Date.now() - 2 * 60 * 60 * 1000
-      }
-    ]);
-    
+
+    loadPRs();
+
     setInterval(() => {
-      console.log('Refreshing PR status...');
+      loadPRs();
     }, 30000);
   </script>
 </body>
