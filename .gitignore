@@ -2,13 +2,13 @@
 logs/
 *.log
 
-# Environment - NEVER COMMIT
+# Environment
 .env
 
 # Dependencies
 node_modules/
 
-# System Files
+# System
 .DS_Store
 Thumbs.db
 
@@ -21,7 +21,3 @@ Thumbs.db
 # Build
 dist/
 build/
-
-# Test
-coverage/
-.nyc_output/
