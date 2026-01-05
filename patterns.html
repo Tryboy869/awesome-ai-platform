@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Collective Patterns - Awesome AI Platform</title>
+  <title>Patterns Library - Awesome AI Platform</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * {
@@ -12,272 +12,362 @@
       box-sizing: border-box;
       user-select: none;
     }
-    
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f7fafc;
-      min-height: 100vh;
-    }
-    
-    .header {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      min-height: 100vh;
       padding: 20px;
     }
-    
-    .header-content {
+
+    .container {
       max-width: 1200px;
       margin: 0 auto;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 15px 25px;
+      margin-bottom: 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
-    
-    .back-btn {
-      background: rgba(255,255,255,0.2);
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      cursor: pointer;
+
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
       display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-back {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
     }
-    
-    .container {
-      max-width: 1200px;
-      margin: 40px auto;
-      padding: 0 20px;
+
+    .btn-back:hover {
+      background: #f7fafc;
     }
-    
+
+    .header-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 36px;
+      color: #2d3748;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #718096;
+    }
+
+    .stats-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 20px;
-      margin-bottom: 40px;
+      text-align: center;
     }
-    
-    .stat-card {
-      background: white;
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+    .stat-item {
+      padding: 20px;
     }
-    
+
     .stat-value {
-      font-size: 36px;
+      font-size: 42px;
       font-weight: bold;
       color: #667eea;
       margin-bottom: 8px;
     }
-    
+
     .stat-label {
-      color: #718096;
       font-size: 14px;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
-    
-    .patterns-list {
-      background: white;
-      border-radius: 16px;
-      padding: 40px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+    .patterns-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
-    
-    h1 {
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 600;
       color: #2d3748;
-      margin-bottom: 30px;
-      font-size: 28px;
-    }
-    
-    .pattern-item {
-      padding: 20px;
-      border-left: 4px solid #667eea;
-      background: #f7fafc;
-      border-radius: 8px;
       margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    
+
+    .patterns-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .pattern-card {
+      padding: 20px;
+      background: #f7fafc;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .pattern-card:hover {
+      background: #edf2f7;
+      transform: translateX(5px);
+    }
+
     .pattern-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 15px;
       margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 10px;
     }
-    
-    .pattern-list {
+
+    .pattern-list-badge {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 15px;
+      font-size: 12px;
       font-weight: 600;
-      color: #2d3748;
-      font-size: 16px;
+      flex-shrink: 0;
     }
-    
-    .pattern-stats {
+
+    .pattern-description {
+      font-size: 15px;
+      color: #2d3748;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .pattern-meta {
       display: flex;
+      flex-wrap: wrap;
       gap: 15px;
       font-size: 13px;
       color: #718096;
     }
-    
-    .pattern-desc {
-      color: #4a5568;
-      line-height: 1.6;
-      margin-bottom: 10px;
+
+    .pattern-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    
+
     .effectiveness-bar {
+      width: 100%;
       height: 8px;
       background: #e2e8f0;
       border-radius: 10px;
       overflow: hidden;
-      margin-top: 10px;
+      margin-top: 12px;
     }
-    
+
     .effectiveness-fill {
       height: 100%;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
       border-radius: 10px;
       transition: width 1s ease;
     }
-    
-    @media (max-width: 768px) {
-      .patterns-list {
-        padding: 30px 20px;
-      }
-      
-      h1 {
-        font-size: 24px;
-      }
-      
-      .pattern-header {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+
+    .watermark {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      opacity: 0.03;
+      font-size: 200px;
+      color: #2d3748;
+      pointer-events: none;
+      z-index: 9999;
     }
-    
+
     @media print {
       body {
-        display: none;
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 28px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="header-content">
-      <h2>Collective Learning Patterns</h2>
-      <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+  <div class="watermark">
+    <i class="fa-solid fa-lock"></i>
+  </div>
+
+  <div class="container">
+    <nav class="navbar">
+      <a href="/dashboard" class="navbar-brand">
+        <i class="fa-solid fa-rocket"></i>
+        Awesome AI
+      </a>
+      <a href="/dashboard" class="btn-back">
         <i class="fa-solid fa-arrow-left"></i>
         Back
-      </button>
+      </a>
+    </nav>
+
+    <div class="header-section">
+      <h1>
+        <i class="fa-solid fa-brain"></i>
+        Collective Patterns Library
+      </h1>
+      <p class="subtitle">Patterns learned from successful awesome list submissions</p>
+    </div>
+
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="total-patterns">0</div>
+          <div class="stat-label">Total Patterns</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="total-prs">0</div>
+          <div class="stat-label">PRs Analyzed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="success-rate">0%</div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="patterns-section">
+      <h2 class="section-title">
+        <i class="fa-solid fa-star"></i>
+        Top Patterns
+      </h2>
+      <div id="patterns-list" class="patterns-list"></div>
     </div>
   </div>
-  
-  <div class="container">
-    <div class="stats-grid" id="stats">
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Total Patterns</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Active PRs</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Success Rate</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Top Patterns</div>
-      </div>
-    </div>
-    
-    <div class="patterns-list">
-      <h1>Top Performing Patterns</h1>
-      <div id="patternsList">
-        <p style="text-align: center; color: #718096;">Loading patterns...</p>
-      </div>
-    </div>
-  </div>
-  
+
   <script>
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    
-    document.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) {
-        e.preventDefault();
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && (e.key === 'c' || e.key === 'C' || e.key === 'p' || e.key === 'P')) {
         e.preventDefault();
       }
     });
-    
-    async function loadPatterns() {
+
+    async function loadData() {
       try {
-        const response = await fetch('/api/patterns/public');
-        const data = await response.json();
-        
-        if (data.success) {
-          displayStats(data.stats);
-          displayPatterns(data.top_patterns);
+        const [statsRes, patternsRes] = await Promise.all([
+          fetch('/api/stats'),
+          fetch('/api/patterns')
+        ]);
+
+        const statsData = await statsRes.json();
+        const patternsData = await patternsRes.json();
+
+        if (statsData.success) {
+          document.getElementById('total-patterns').textContent = statsData.stats.total_patterns;
+          document.getElementById('total-prs').textContent = statsData.stats.total_prs;
+          document.getElementById('success-rate').textContent = statsData.stats.success_rate + '%';
+        }
+
+        if (patternsData.success && patternsData.patterns.length > 0) {
+          displayPatterns(patternsData.patterns.slice(0, 10));
         }
       } catch (error) {
-        document.getElementById('patternsList').innerHTML = `
-          <p style="text-align: center; color: #f56565;">Failed to load patterns</p>
-        `;
+        console.error('Failed to load data:', error);
       }
     }
-    
-    function displayStats(stats) {
-      document.getElementById('stats').innerHTML = `
-        <div class="stat-card">
-          <div class="stat-value">${stats.total_patterns || 0}</div>
-          <div class="stat-label">Total Patterns</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${stats.active_prs || 0}</div>
-          <div class="stat-label">Active PRs</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">92%</div>
-          <div class="stat-label">Success Rate</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${stats.top_patterns || 0}</div>
-          <div class="stat-label">Top Patterns</div>
-        </div>
-      `;
-    }
-    
+
     function displayPatterns(patterns) {
-      if (!patterns || patterns.length === 0) {
-        document.getElementById('patternsList').innerHTML = `
-          <p style="text-align: center; color: #718096;">No patterns available yet</p>
-        `;
-        return;
-      }
-      
-      document.getElementById('patternsList').innerHTML = patterns.map(pattern => `
-        <div class="pattern-item">
-          <div class="pattern-header">
-            <div class="pattern-list">${pattern.awesome_list}</div>
-            <div class="pattern-stats">
-              <span><i class="fa-solid fa-check"></i> ${pattern.success_rate}</span>
-              <span><i class="fa-solid fa-chart-line"></i> ${pattern.effectiveness}</span>
-              <span><i class="fa-solid fa-hashtag"></i> ${pattern.times_used} uses</span>
+      const patternsList = document.getElementById('patterns-list');
+
+      patternsList.innerHTML = patterns.map(pattern => {
+        const effectiveness = (pattern.effectiveness_score * 100).toFixed(0);
+        const successRate = (pattern.success_rate * 100).toFixed(0);
+
+        return `
+          <div class="pattern-card">
+            <div class="pattern-header">
+              <div style="flex: 1;">
+                <div class="pattern-description">${pattern.pattern_description}</div>
+              </div>
+              <div class="pattern-list-badge">${pattern.awesome_list}</div>
+            </div>
+
+            <div class="pattern-meta">
+              <span class="pattern-meta-item">
+                <i class="fa-solid fa-chart-line"></i>
+                Effectiveness: ${effectiveness}%
+              </span>
+              <span class="pattern-meta-item">
+                <i class="fa-solid fa-check-circle"></i>
+                Success Rate: ${successRate}%
+              </span>
+              <span class="pattern-meta-item">
+                <i class="fa-solid fa-rotate"></i>
+                Used: ${pattern.times_used} times
+              </span>
+            </div>
+
+            <div class="effectiveness-bar">
+              <div class="effectiveness-fill" style="width: ${effectiveness}%"></div>
             </div>
           </div>
-          <div class="pattern-desc">${pattern.description}</div>
-          <div class="effectiveness-bar">
-            <div class="effectiveness-fill" style="width: ${pattern.effectiveness}"></div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
-    
-    loadPatterns();
+
+    loadData();
   </script>
 </body>
 </html>
