@@ -11,9 +11,9 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       display: flex;
@@ -21,64 +21,99 @@
       justify-content: center;
       padding: 20px;
     }
-    
+
     .login-container {
-      background: white;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
       border-radius: 20px;
-      padding: 50px 40px;
+      padding: 40px;
       max-width: 500px;
       width: 100%;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
-    
-    h1 {
+
+    .logo {
       text-align: center;
-      color: #2d3748;
-      margin-bottom: 10px;
-      font-size: 32px;
+      margin-bottom: 30px;
     }
-    
+
+    .logo i {
+      font-size: 60px;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #2d3748;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
     .subtitle {
       text-align: center;
       color: #718096;
-      margin-bottom: 40px;
+      font-size: 14px;
+      margin-bottom: 30px;
     }
-    
-    .input-group {
-      margin-bottom: 25px;
+
+    .form-group {
+      margin-bottom: 20px;
     }
-    
+
     label {
       display: block;
-      color: #2d3748;
-      font-weight: 600;
-      margin-bottom: 10px;
       font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
     }
-    
+
     input {
       width: 100%;
-      padding: 14px;
+      padding: 12px 15px;
+      font-size: 16px;
       border: 2px solid #e2e8f0;
       border-radius: 10px;
-      font-size: 16px;
-      transition: border-color 0.3s;
+      transition: all 0.3s ease;
     }
-    
+
     input:focus {
       outline: none;
       border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
     }
-    
+
+    .help-text {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .help-text i {
+      margin-top: 2px;
+    }
+
+    .help-link {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .help-link:hover {
+      text-decoration: underline;
+    }
+
     .btn {
       width: 100%;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 16px;
-      border: none;
-      border-radius: 10px;
+      padding: 14px;
       font-size: 16px;
       font-weight: 600;
+      border: none;
+      border-radius: 10px;
       cursor: pointer;
       transition: all 0.3s ease;
       display: flex;
@@ -86,147 +121,271 @@
       justify-content: center;
       gap: 10px;
     }
-    
-    .btn:hover {
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      margin-bottom: 15px;
+    }
+
+    .btn-primary:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
     }
-    
-    .btn:disabled {
+
+    .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-    
-    .help-text {
-      margin-top: 20px;
-      padding: 15px;
+
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+
+    .btn-secondary:hover {
       background: #f7fafc;
+    }
+
+    .alert {
+      padding: 12px 15px;
       border-radius: 10px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-error {
+      background: #fed7d7;
+      color: #c53030;
+      border: 1px solid #fc8181;
+    }
+
+    .alert-success {
+      background: #c6f6d5;
+      color: #22543d;
+      border: 1px solid #68d391;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .required-permissions {
+      background: #f7fafc;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
       font-size: 13px;
       color: #718096;
     }
-    
-    .help-text a {
+
+    .required-permissions h4 {
+      font-size: 14px;
+      color: #2d3748;
+      margin-bottom: 10px;
+    }
+
+    .required-permissions ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .required-permissions li {
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .required-permissions li i {
       color: #667eea;
-      text-decoration: none;
-      font-weight: 600;
     }
-    
-    .message {
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      display: none;
-    }
-    
-    .message.error {
-      background: #fed7d7;
-      color: #c53030;
-      display: block;
-    }
-    
-    .message.success {
-      background: #c6f6d5;
-      color: #276749;
-      display: block;
-    }
-    
+
     @media (max-width: 768px) {
       .login-container {
-        padding: 40px 25px;
+        padding: 30px 20px;
       }
-      
+
       h1 {
-        font-size: 26px;
+        font-size: 24px;
       }
     }
   </style>
 </head>
 <body>
   <div class="login-container">
-    <h1>Welcome Back</h1>
-    <p class="subtitle">Login with your GitHub Personal Access Token</p>
-    
-    <div id="message" class="message"></div>
-    
-    <form id="loginForm">
-      <div class="input-group">
-        <label for="token">GitHub Personal Access Token</label>
+    <div class="logo">
+      <i class="fa-brands fa-github"></i>
+    </div>
+
+    <h1>Connect Your GitHub</h1>
+    <p class="subtitle">Enter your GitHub Personal Access Token to get started</p>
+
+    <div id="alert" class="alert">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span id="alert-message"></span>
+    </div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="github-token">
+          <i class="fa-solid fa-key"></i>
+          GitHub Personal Access Token
+        </label>
         <input 
           type="password" 
-          id="token" 
-          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" 
+          id="github-token" 
+          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
           required
         >
+        <p class="help-text">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            Don't have a token? 
+            <a href="https://github.com/settings/tokens/new" target="_blank" class="help-link">
+              Create one here
+            </a>
+          </span>
+        </p>
       </div>
-      
-      <button type="submit" class="btn" id="submitBtn">
-        <i class="fa-brands fa-github"></i>
-        Login with GitHub
+
+      <button type="submit" class="btn btn-primary" id="login-btn">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>Login with GitHub</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary" onclick="window.location.href='/'">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Home
       </button>
     </form>
-    
-    <div class="help-text">
-      <p><strong>How to get your token:</strong></p>
-      <p>1. Go to GitHub Settings > Developer settings > Personal access tokens</p>
-      <p>2. Generate new token (classic)</p>
-      <p>3. Select scopes: <code>repo</code>, <code>write:discussion</code>, <code>read:user</code></p>
-      <p>4. Copy token and paste above</p>
-      <p><a href="https://github.com/settings/tokens" target="_blank">Create Token Now</a></p>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Validating your GitHub token...</p>
+    </div>
+
+    <div class="required-permissions">
+      <h4>
+        <i class="fa-solid fa-shield-halved"></i>
+        Required Token Permissions
+      </h4>
+      <ul>
+        <li>
+          <i class="fa-solid fa-check"></i>
+          <strong>repo</strong> - Full control of repositories
+        </li>
+        <li>
+          <i class="fa-solid fa-check"></i>
+          <strong>write:discussion</strong> - Create pull requests
+        </li>
+        <li>
+          <i class="fa-solid fa-check"></i>
+          <strong>read:user</strong> - Read user profile
+        </li>
+      </ul>
     </div>
   </div>
-  
+
   <script>
-    const form = document.getElementById('loginForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const messageDiv = document.getElementById('message');
-    
-    function showMessage(text, type) {
-      messageDiv.textContent = text;
-      messageDiv.className = `message ${type}`;
+    const form = document.getElementById('login-form');
+    const tokenInput = document.getElementById('github-token');
+    const loginBtn = document.getElementById('login-btn');
+    const loading = document.getElementById('loading');
+    const alert = document.getElementById('alert');
+    const alertMessage = document.getElementById('alert-message');
+
+    function showAlert(message, type = 'error') {
+      alert.className = `alert alert-${type} show`;
+      alertMessage.textContent = message;
+      setTimeout(() => {
+        alert.classList.remove('show');
+      }, 5000);
     }
-    
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
-      const token = document.getElementById('token').value.trim();
-      
+
+      const token = tokenInput.value.trim();
+
       if (!token) {
-        showMessage('Please enter your GitHub token', 'error');
+        showAlert('Please enter your GitHub token');
         return;
       }
-      
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validating...';
-      
+
+      if (!token.startsWith('ghp_') && !token.startsWith('github_pat_')) {
+        showAlert('Invalid GitHub token format');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loading.classList.add('show');
+
       try {
-        const response = await fetch('/api/auth/github', {
+        const response = await fetch('/api/login', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ token })
+          body: JSON.stringify({
+            githubToken: token
+          })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
-          showMessage('Login successful! Redirecting...', 'success');
-          localStorage.setItem('username', data.user.github_username);
-          localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('userId', data.user.id);
+          localStorage.setItem('username', data.user.username);
+          localStorage.setItem('avatar', data.user.avatar);
+          localStorage.setItem('creditsUsed', data.user.credits_used);
+          localStorage.setItem('creditsLimit', data.user.credits_limit);
+          localStorage.setItem('isAdmin', data.user.is_admin);
+
+          showAlert('Login successful! Redirecting...', 'success');
+
           setTimeout(() => {
-            window.location.href = '/dashboard.html';
+            window.location.href = '/dashboard';
           }, 1000);
         } else {
-          showMessage(data.message || 'Invalid GitHub token', 'error');
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-brands fa-github"></i> Login with GitHub';
+          showAlert(data.message || 'Login failed');
+          loginBtn.disabled = false;
+          loading.classList.remove('show');
         }
       } catch (error) {
-        showMessage('Network error. Please try again.', 'error');
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-brands fa-github"></i> Login with GitHub';
+        console.error('Login error:', error);
+        showAlert('Network error. Please try again.');
+        loginBtn.disabled = false;
+        loading.classList.remove('show');
       }
     });
   </script>
