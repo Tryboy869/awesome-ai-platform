@@ -11,93 +11,151 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f7fafc;
-      min-height: 100vh;
-    }
-    
-    .header {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      min-height: 100vh;
       padding: 20px;
     }
-    
-    .header-content {
+
+    .container {
       max-width: 1200px;
       margin: 0 auto;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 15px 25px;
+      margin-bottom: 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
-    
-    .back-btn {
-      background: rgba(255,255,255,0.2);
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      cursor: pointer;
+
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
       display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-back {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
     }
-    
-    .container {
-      max-width: 1200px;
-      margin: 40px auto;
-      padding: 0 20px;
+
+    .btn-back:hover {
+      background: #f7fafc;
     }
-    
-    .loading {
-      text-align: center;
-      padding: 60px 20px;
+
+    .header-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #2d3748;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subtitle {
+      font-size: 16px;
       color: #718096;
     }
-    
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .spinner {
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
     .repos-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 20px;
     }
-    
+
     .repo-card {
-      background: white;
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
       padding: 25px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      transition: transform 0.3s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
     }
-    
+
     .repo-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transform: translateY(-5px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
     }
-    
+
     .repo-header {
       display: flex;
       align-items: flex-start;
       gap: 12px;
       margin-bottom: 15px;
     }
-    
+
     .repo-icon {
-      width: 40px;
-      height: 40px;
+      width: 45px;
+      height: 45px;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 8px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: white;
+      font-size: 20px;
       flex-shrink: 0;
     }
-    
+
     .repo-info {
       flex: 1;
     }
-    
+
     .repo-name {
       font-size: 18px;
       font-weight: 600;
@@ -105,10 +163,10 @@
       margin-bottom: 5px;
       word-break: break-word;
     }
-    
-    .repo-desc {
+
+    .repo-description {
+      font-size: 13px;
       color: #718096;
-      font-size: 14px;
       line-height: 1.5;
       margin-bottom: 15px;
       display: -webkit-box;
@@ -116,33 +174,39 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    
+
     .repo-meta {
       display: flex;
-      gap: 15px;
-      margin-bottom: 15px;
       flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 15px;
+      font-size: 12px;
+      color: #718096;
     }
-    
-    .meta-item {
+
+    .repo-meta-item {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 13px;
-      color: #718096;
     }
-    
-    .meta-item i {
-      color: #667eea;
+
+    .language-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #2d3748;
     }
-    
-    .analyze-btn {
+
+    .btn-analyze {
       width: 100%;
+      padding: 12px;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
-      padding: 12px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -152,77 +216,103 @@
       justify-content: center;
       gap: 8px;
     }
-    
-    .analyze-btn:hover {
+
+    .btn-analyze:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
     }
-    
+
+    .empty-state {
+      text-align: center;
+      padding: 60px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      color: #718096;
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
     @media (max-width: 768px) {
       .repos-grid {
         grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 28px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="header-content">
-      <h2>My Repositories</h2>
-      <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/dashboard" class="navbar-brand">
+        <i class="fa-solid fa-rocket"></i>
+        Awesome AI
+      </a>
+      <a href="/dashboard" class="btn-back">
         <i class="fa-solid fa-arrow-left"></i>
         Back
-      </button>
+      </a>
+    </nav>
+
+    <div class="header-section">
+      <h1>
+        <i class="fa-solid fa-folder-open"></i>
+        My Repositories
+      </h1>
+      <p class="subtitle">Select a repository to analyze for awesome list submission</p>
     </div>
-  </div>
-  
-  <div class="container">
+
     <div id="loading" class="loading">
-      <i class="fa-solid fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
-      <p style="margin-top: 20px; font-size: 18px;">Loading your repositories...</p>
+      <div class="spinner"></div>
+      <p>Loading your repositories from GitHub...</p>
     </div>
-    
-    <div id="reposGrid" class="repos-grid" style="display: none;"></div>
+
+    <div id="repos-grid" class="repos-grid" style="display: none;"></div>
+
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <i class="fa-solid fa-inbox"></i>
+      <h2>No Repositories Found</h2>
+      <p>Create some repositories on GitHub to get started!</p>
+    </div>
   </div>
-  
+
   <script>
-    const username = localStorage.getItem('username');
-    
-    if (!username) {
-      window.location.href = '/login.html';
+    const userId = localStorage.getItem('userId');
+
+    if (!userId) {
+      window.location.href = '/login';
     }
-    
-    async function loadRepos() {
+
+    async function loadRepositories() {
       try {
-        const response = await fetch(`/api/repos/${username}`);
+        const response = await fetch(`/api/repos/${userId}`);
         const data = await response.json();
-        
-        if (data.success && data.repos) {
-          displayRepos(data.repos);
+
+        document.getElementById('loading').style.display = 'none';
+
+        if (data.success && data.repos.length > 0) {
+          displayRepositories(data.repos);
         } else {
-          document.getElementById('loading').innerHTML = `
-            <i class="fa-solid fa-exclamation-circle" style="font-size: 48px; color: #f56565;"></i>
-            <p style="margin-top: 20px; font-size: 18px;">Failed to load repositories</p>
-          `;
+          document.getElementById('empty-state').style.display = 'block';
         }
       } catch (error) {
-        document.getElementById('loading').innerHTML = `
-          <i class="fa-solid fa-exclamation-circle" style="font-size: 48px; color: #f56565;"></i>
-          <p style="margin-top: 20px; font-size: 18px;">Network error. Please try again.</p>
-        `;
+        console.error('Failed to load repositories:', error);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('empty-state').style.display = 'block';
       }
     }
-    
-    function displayRepos(repos) {
-      document.getElementById('loading').style.display = 'none';
-      const grid = document.getElementById('reposGrid');
+
+    function displayRepositories(repos) {
+      const grid = document.getElementById('repos-grid');
       grid.style.display = 'grid';
-      
-      if (repos.length === 0) {
-        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #718096;">No repositories found</p>';
-        return;
-      }
-      
+
       grid.innerHTML = repos.map(repo => `
         <div class="repo-card">
           <div class="repo-header">
@@ -233,42 +323,39 @@
               <div class="repo-name">${repo.name}</div>
             </div>
           </div>
-          
-          <div class="repo-desc">${repo.description || 'No description'}</div>
-          
+
+          <div class="repo-description">
+            ${repo.description || 'No description provided'}
+          </div>
+
           <div class="repo-meta">
-            <div class="meta-item">
+            ${repo.language ? `<span class="language-badge">${repo.language}</span>` : ''}
+            <span class="repo-meta-item">
               <i class="fa-solid fa-star"></i>
               ${repo.stars}
-            </div>
-            ${repo.language ? `
-              <div class="meta-item">
-                <i class="fa-solid fa-code"></i>
-                ${repo.language}
-              </div>
-            ` : ''}
+            </span>
             ${repo.license ? `
-              <div class="meta-item">
-                <i class="fa-solid fa-balance-scale"></i>
+              <span class="repo-meta-item">
+                <i class="fa-solid fa-scale-balanced"></i>
                 ${repo.license}
-              </div>
+              </span>
             ` : ''}
           </div>
-          
-          <button class="analyze-btn" onclick="analyzeRepo('${repo.html_url}', '${repo.name}')">
+
+          <button class="btn-analyze" onclick="analyzeRepo(${JSON.stringify(repo).replace(/"/g, '&quot;')})">
             <i class="fa-solid fa-magnifying-glass-chart"></i>
-            Analyze for Awesome Lists
+            Analyze Repository
           </button>
         </div>
       `).join('');
     }
-    
-    function analyzeRepo(repoUrl, repoName) {
-      localStorage.setItem('selectedRepo', JSON.stringify({ url: repoUrl, name: repoName }));
-      window.location.href = '/analyze.html';
+
+    function analyzeRepo(repo) {
+      localStorage.setItem('selectedRepo', JSON.stringify(repo));
+      window.location.href = '/analyze';
     }
-    
-    loadRepos();
+
+    loadRepositories();
   </script>
 </body>
 </html>
