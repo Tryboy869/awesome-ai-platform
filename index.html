@@ -11,146 +11,213 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
-      color: #333;
+      padding: 20px;
     }
-    
+
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 20px;
     }
-    
+
     header {
       text-align: center;
-      padding: 60px 20px;
       color: white;
+      margin-bottom: 50px;
+      padding-top: 30px;
     }
-    
+
     h1 {
       font-size: 48px;
-      margin-bottom: 20px;
-      font-weight: 700;
+      margin-bottom: 15px;
+      text-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
-    
+
     .subtitle {
       font-size: 20px;
-      opacity: 0.9;
-      margin-bottom: 40px;
+      opacity: 0.95;
+      margin-bottom: 30px;
     }
-    
+
     .cta-button {
       background: white;
       color: #667eea;
-      padding: 16px 48px;
-      border-radius: 30px;
+      border: none;
+      padding: 15px 40px;
       font-size: 18px;
       font-weight: 600;
-      border: none;
+      border-radius: 50px;
       cursor: pointer;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
       transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
       display: inline-flex;
       align-items: center;
       gap: 10px;
     }
-    
+
     .cta-button:hover {
       transform: translateY(-3px);
-      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
     }
-    
-    .features {
-      background: white;
+
+    .stats-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
       border-radius: 20px;
-      padding: 60px 40px;
-      margin: 40px 0;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      margin-bottom: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
-    
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 30px;
+      text-align: center;
+    }
+
+    .stat-item {
+      padding: 20px;
+    }
+
+    .stat-value {
+      font-size: 48px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .features-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 40px;
-      margin-top: 40px;
+      gap: 30px;
+      margin-top: 30px;
     }
-    
-    .feature {
+
+    .feature-card {
       text-align: center;
+      padding: 25px;
     }
-    
+
     .feature-icon {
-      width: 80px;
-      height: 80px;
+      width: 60px;
+      height: 60px;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 20px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
       color: white;
-      font-size: 32px;
+      font-size: 28px;
     }
-    
-    .feature h3 {
-      font-size: 22px;
-      margin-bottom: 12px;
+
+    .feature-title {
+      font-size: 20px;
+      font-weight: 600;
       color: #2d3748;
+      margin-bottom: 10px;
     }
-    
-    .feature p {
+
+    .feature-description {
+      font-size: 14px;
       color: #718096;
       line-height: 1.6;
     }
-    
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 30px;
-      margin-top: 40px;
-    }
-    
-    .stat-card {
-      background: rgba(255,255,255,0.1);
-      padding: 30px;
-      border-radius: 15px;
-      text-align: center;
-      color: white;
+
+    .how-it-works {
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
-    
-    .stat-value {
-      font-size: 48px;
+
+    .section-title {
+      font-size: 32px;
       font-weight: bold;
-      margin-bottom: 10px;
-      color: #ffd700;
+      color: #2d3748;
+      margin-bottom: 30px;
+      text-align: center;
     }
-    
-    .stat-label {
-      font-size: 16px;
-      opacity: 0.9;
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
-    
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 20px;
+      background: #f7fafc;
+      border-radius: 12px;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .step-content h3 {
+      font-size: 18px;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .step-content p {
+      font-size: 14px;
+      color: #718096;
+      line-height: 1.6;
+    }
+
     @media (max-width: 768px) {
       h1 {
         font-size: 32px;
       }
-      
+
       .subtitle {
         font-size: 16px;
       }
-      
-      .features {
-        padding: 40px 20px;
-      }
-      
+
+      .stats-grid,
       .features-grid {
         grid-template-columns: 1fr;
-        gap: 30px;
+      }
+
+      .stat-value {
+        font-size: 36px;
       }
     }
   </style>
@@ -159,157 +226,179 @@
   <div class="container">
     <header>
       <h1>Awesome AI Platform</h1>
-      <p class="subtitle">Automate your awesome list submissions with AI-powered optimization</p>
-      <button class="cta-button" onclick="window.location.href='/login.html'">
-        <i class="fa-brands fa-github"></i>
+      <p class="subtitle">Automate your GitHub repository submissions to awesome lists with AI-powered optimization</p>
+      <button class="cta-button" onclick="window.location.href='/login'">
+        <i class="fa-solid fa-rocket"></i>
         Get Started Free
       </button>
     </header>
-    
-    <div class="stats" id="stats">
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">PRs Submitted</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Successfully Merged</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Success Rate</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">-</div>
-        <div class="stat-label">Active Users</div>
-      </div>
-    </div>
-    
-    <div class="features">
-      <h2 style="text-align: center; font-size: 36px; margin-bottom: 20px;">How It Works</h2>
-      <p style="text-align: center; color: #718096; margin-bottom: 40px;">Four simple steps to get your project on awesome lists</p>
-      
-      <div class="features-grid">
-        <div class="feature">
-          <div class="feature-icon">
-            <i class="fa-brands fa-github"></i>
-          </div>
-          <h3>Connect GitHub</h3>
-          <p>Login with your GitHub token and grant repo access</p>
+
+    <div class="stats-section">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="total-prs">0</div>
+          <div class="stat-label">Total Submissions</div>
         </div>
-        
-        <div class="feature">
-          <div class="feature-icon">
-            <i class="fa-solid fa-robot"></i>
-          </div>
-          <h3>Configure AI</h3>
-          <p>Choose your AI provider (OpenAI, Claude, Groq, etc.)</p>
+        <div class="stat-item">
+          <div class="stat-value" id="merged-prs">0</div>
+          <div class="stat-label">Successfully Merged</div>
         </div>
-        
-        <div class="feature">
-          <div class="feature-icon">
-            <i class="fa-solid fa-chart-line"></i>
-          </div>
-          <h3>Analyze & Optimize</h3>
-          <p>AI analyzes your repo and generates optimizations</p>
+        <div class="stat-item">
+          <div class="stat-value" id="success-rate">0%</div>
+          <div class="stat-label">Success Rate</div>
         </div>
-        
-        <div class="feature">
-          <div class="feature-icon">
-            <i class="fa-solid fa-code-pull-request"></i>
-          </div>
-          <h3>Auto Submit</h3>
-          <p>PR submitted and auto-corrected based on feedback</p>
+        <div class="stat-item">
+          <div class="stat-value" id="patterns">0</div>
+          <div class="stat-label">Patterns Learned</div>
         </div>
       </div>
     </div>
-    
-    <div class="features">
-      <h2 style="text-align: center; font-size: 36px; margin-bottom: 40px;">Key Features</h2>
-      
+
+    <div class="features-section">
+      <h2 class="section-title">Why Choose Awesome AI Platform?</h2>
       <div class="features-grid">
-        <div class="feature">
-          <div class="feature-icon">
-            <i class="fa-solid fa-star"></i>
-          </div>
-          <h3>Smart Analysis</h3>
-          <p>AI scores your repo readiness for awesome lists (0-100)</p>
-        </div>
-        
-        <div class="feature">
-          <div class="feature-icon">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-          </div>
-          <h3>Auto Optimization</h3>
-          <p>README, badges, examples, and documentation generated automatically</p>
-        </div>
-        
-        <div class="feature">
+        <div class="feature-card">
           <div class="feature-icon">
             <i class="fa-solid fa-brain"></i>
           </div>
-          <h3>Collective Memory</h3>
-          <p>Learn from successful patterns shared across all users</p>
+          <h3 class="feature-title">AI-Powered Analysis</h3>
+          <p class="feature-description">Our AI analyzes your repository and identifies what's needed for awesome list acceptance</p>
         </div>
-        
-        <div class="feature">
+
+        <div class="feature-card">
           <div class="feature-icon">
-            <i class="fa-solid fa-arrows-rotate"></i>
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
           </div>
-          <h3>Auto Corrections</h3>
-          <p>AI responds to maintainer feedback automatically (up to 3 times)</p>
+          <h3 class="feature-title">Auto-Optimization</h3>
+          <p class="feature-description">Automatically optimizes README, adds badges, and formats everything perfectly</p>
         </div>
-        
-        <div class="feature">
+
+        <div class="feature-card">
           <div class="feature-icon">
-            <i class="fa-solid fa-list-check"></i>
+            <i class="fa-solid fa-code-pull-request"></i>
           </div>
-          <h3>47+ Awesome Lists</h3>
-          <p>Support for Python, JavaScript, Go, Rust, and more</p>
+          <h3 class="feature-title">Automated PRs</h3>
+          <p class="feature-description">Creates and submits pull requests with professional formatting and descriptions</p>
         </div>
-        
-        <div class="feature">
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <h3 class="feature-title">Smart Auto-Correction</h3>
+          <p class="feature-description">Monitors feedback and automatically corrects issues up to 3 times</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+          <h3 class="feature-title">Collective Memory</h3>
+          <p class="feature-description">Learns from every successful PR to improve future submissions</p>
+        </div>
+
+        <div class="feature-card">
           <div class="feature-icon">
             <i class="fa-solid fa-gift"></i>
           </div>
-          <h3>Free Credits</h3>
-          <p>3 submissions per month, first attempts always free</p>
+          <h3 class="feature-title">Free to Start</h3>
+          <p class="feature-description">3 free awesome list submissions per month, first attempt always free</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-it-works">
+      <h2 class="section-title">How It Works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h3>Connect Your GitHub</h3>
+            <p>Enter your GitHub Personal Access Token to securely connect your repositories</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h3>Configure AI Provider</h3>
+            <p>Choose your preferred AI provider (OpenAI, Claude, Gemini, Groq, or OpenRouter) and enter your API key</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h3>Select Repository</h3>
+            <p>Browse your repositories and select the one you want to submit to an awesome list</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <h3>AI Analysis</h3>
+            <p>Our AI analyzes your repo against awesome list requirements and provides a score with gaps identified</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <h3>Auto-Optimization</h3>
+            <p>AI generates optimized README, adds required badges, and prepares everything for submission</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">6</div>
+          <div class="step-content">
+            <h3>Submit & Monitor</h3>
+            <p>PR is automatically created, monitored, and corrected based on maintainer feedback</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  
+
   <script>
     async function loadStats() {
       try {
-        const response = await fetch('/api/patterns/public');
+        const response = await fetch('/api/stats');
         const data = await response.json();
-        
+
         if (data.success) {
-          document.querySelector('.stats').innerHTML = `
-            <div class="stat-card">
-              <div class="stat-value">${data.stats.active_prs || 0}</div>
-              <div class="stat-label">Active PRs</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value">${data.stats.total_patterns || 0}</div>
-              <div class="stat-label">Learned Patterns</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value">92%</div>
-              <div class="stat-label">Success Rate</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-value">${data.stats.top_patterns || 0}</div>
-              <div class="stat-label">Top Patterns</div>
-            </div>
-          `;
+          document.getElementById('total-prs').textContent = data.stats.total_prs;
+          document.getElementById('merged-prs').textContent = data.stats.merged_prs;
+          document.getElementById('success-rate').textContent = data.stats.success_rate + '%';
+          document.getElementById('patterns').textContent = data.stats.total_patterns;
+
+          animateStats();
         }
       } catch (error) {
         console.error('Failed to load stats:', error);
       }
     }
-    
+
+    function animateStats() {
+      const statValues = document.querySelectorAll('.stat-value');
+      statValues.forEach(el => {
+        const target = el.textContent.replace('%', '');
+        const isPercent = el.textContent.includes('%');
+        let current = 0;
+        const increment = Math.ceil(target / 30);
+
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current + (isPercent ? '%' : '');
+        }, 30);
+      });
+    }
+
     loadStats();
   </script>
 </body>
