@@ -11,291 +11,407 @@
       padding: 0;
       box-sizing: border-box;
     }
-    
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f7fafc;
-      min-height: 100vh;
-    }
-    
-    .header {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      min-height: 100vh;
       padding: 20px;
     }
-    
-    .header-content {
-      max-width: 1200px;
+
+    .container {
+      max-width: 900px;
       margin: 0 auto;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 15px 25px;
+      margin-bottom: 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
-    
-    .back-btn {
-      background: rgba(255,255,255,0.2);
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      cursor: pointer;
+
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
       display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-back {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
     }
-    
-    .container {
-      max-width: 900px;
-      margin: 40px auto;
-      padding: 0 20px;
+
+    .btn-back:hover {
+      background: #f7fafc;
     }
-    
+
     .card {
-      background: white;
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
       padding: 40px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
       margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
-    
+
     h1 {
+      font-size: 32px;
       color: #2d3748;
       margin-bottom: 10px;
-      font-size: 28px;
-    }
-    
-    .repo-name {
-      color: #667eea;
-      font-size: 18px;
-      margin-bottom: 30px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
     }
-    
-    .input-group {
+
+    .subtitle {
+      font-size: 16px;
+      color: #718096;
+      margin-bottom: 30px;
+    }
+
+    .repo-info {
+      background: #f7fafc;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+
+    .repo-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .repo-description {
+      font-size: 14px;
+      color: #718096;
+    }
+
+    .form-group {
       margin-bottom: 25px;
     }
-    
+
     label {
       display: block;
-      color: #2d3748;
-      font-weight: 600;
-      margin-bottom: 10px;
       font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
     }
-    
+
     select {
       width: 100%;
-      padding: 14px;
+      padding: 12px 15px;
+      font-size: 16px;
       border: 2px solid #e2e8f0;
       border-radius: 10px;
-      font-size: 16px;
+      transition: all 0.3s ease;
     }
-    
+
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
     .btn {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 16px 32px;
-      border: none;
-      border-radius: 10px;
+      padding: 14px 28px;
       font-size: 16px;
       font-weight: 600;
+      border: none;
+      border-radius: 10px;
       cursor: pointer;
       transition: all 0.3s ease;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 10px;
     }
-    
-    .btn:hover {
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
     }
-    
-    .btn:disabled {
+
+    .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-    
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .results {
+      display: none;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .score-container {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
     .score-circle {
       width: 200px;
       height: 200px;
-      margin: 40px auto;
+      margin: 0 auto 20px;
       position: relative;
     }
-    
-    .score-text {
+
+    .score-value {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      text-align: center;
-    }
-    
-    .score-value {
       font-size: 56px;
       font-weight: bold;
       color: #667eea;
     }
-    
+
     .score-label {
-      font-size: 14px;
+      font-size: 16px;
       color: #718096;
+      margin-top: 10px;
     }
-    
-    .gaps-list {
-      margin-top: 30px;
+
+    .gaps-section {
+      margin-bottom: 30px;
     }
-    
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .gap-item {
       padding: 15px;
-      border-left: 4px solid #f56565;
-      background: #fff5f5;
+      background: #f7fafc;
+      border-left: 4px solid #ed8936;
       border-radius: 8px;
       margin-bottom: 12px;
     }
-    
+
+    .gap-item.high {
+      border-left-color: #f56565;
+      background: #fed7d7;
+    }
+
     .gap-item.medium {
       border-left-color: #ed8936;
-      background: #fffaf0;
+      background: #feebc8;
     }
-    
+
     .gap-item.low {
       border-left-color: #ecc94b;
-      background: #fffff0;
+      background: #fefcbf;
     }
-    
+
     .gap-type {
+      font-size: 13px;
       font-weight: 600;
       color: #2d3748;
+      text-transform: uppercase;
       margin-bottom: 5px;
     }
-    
+
     .gap-message {
-      color: #718096;
       font-size: 14px;
+      color: #4a5568;
     }
-    
-    #results {
-      display: none;
-    }
-    
+
     @media (max-width: 768px) {
       .card {
         padding: 30px 20px;
       }
-      
+
       h1 {
-        font-size: 24px;
+        font-size: 28px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="header-content">
-      <h2>Analyze Repository</h2>
-      <button class="back-btn" onclick="window.location.href='/repos.html'">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/dashboard" class="navbar-brand">
+        <i class="fa-solid fa-rocket"></i>
+        Awesome AI
+      </a>
+      <a href="/repos" class="btn-back">
         <i class="fa-solid fa-arrow-left"></i>
         Back
-      </button>
-    </div>
-  </div>
-  
-  <div class="container">
+      </a>
+    </nav>
+
     <div class="card">
-      <h1>Repository Analysis</h1>
-      <div class="repo-name" id="repoName">
-        <i class="fa-solid fa-code"></i>
-        Loading...
+      <h1>
+        <i class="fa-solid fa-magnifying-glass-chart"></i>
+        Analyze Repository
+      </h1>
+      <p class="subtitle">Select an awesome list to analyze your repository against</p>
+
+      <div class="repo-info" id="repo-info"></div>
+
+      <div id="form-section">
+        <form id="analyze-form">
+          <div class="form-group">
+            <label for="awesome-list">
+              <i class="fa-solid fa-star"></i>
+              Target Awesome List
+            </label>
+            <select id="awesome-list" required>
+              <option value="">Select Awesome List</option>
+              <option value="awesome-python">awesome-python</option>
+              <option value="awesome-javascript">awesome-javascript</option>
+              <option value="awesome-nodejs">awesome-nodejs</option>
+              <option value="awesome-react">awesome-react</option>
+              <option value="awesome-vue">awesome-vue</option>
+              <option value="awesome-go">awesome-go</option>
+              <option value="awesome-rust">awesome-rust</option>
+              <option value="awesome-java">awesome-java</option>
+              <option value="awesome-mcp-servers">awesome-mcp-servers</option>
+              <option value="awesome-selfhosted">awesome-selfhosted</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="analyze-btn">
+            <i class="fa-solid fa-play"></i>
+            Start Analysis
+          </button>
+        </form>
       </div>
-      
-      <div id="form">
-        <div class="input-group">
-          <label for="awesomeList">Select Awesome List</label>
-          <select id="awesomeList" required>
-            <option value="">Choose target awesome list...</option>
-            <option value="awesome-python">awesome-python</option>
-            <option value="awesome-javascript">awesome-javascript</option>
-            <option value="awesome-go">awesome-go</option>
-            <option value="awesome-rust">awesome-rust</option>
-            <option value="awesome-java">awesome-java</option>
-            <option value="awesome-react">awesome-react</option>
-            <option value="awesome-vue">awesome-vue</option>
-            <option value="awesome-nodejs">awesome-nodejs</option>
-            <option value="awesome-mcp-servers">awesome-mcp-servers</option>
-            <option value="awesome-selfhosted">awesome-selfhosted</option>
-            <option value="awesome-cli">awesome-cli</option>
-          </select>
-        </div>
-        
-        <button class="btn" id="analyzeBtn" onclick="analyzeRepo()">
-          <i class="fa-solid fa-magnifying-glass-chart"></i>
-          Analyze Repository
-        </button>
+
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>AI is analyzing your repository...</p>
+        <p style="font-size: 14px; color: #718096; margin-top: 10px;">This may take 30-60 seconds</p>
       </div>
-      
-      <div id="results">
-        <div class="score-circle">
-          <svg width="200" height="200" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#e8e8f0" stroke-width="10"/>
+
+      <div id="results" class="results">
+        <div class="score-container">
+          <svg class="score-circle" width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#e8e8f0" stroke-width="12"/>
             <circle 
+              id="progress-circle"
               cx="100" 
               cy="100" 
               r="80" 
               fill="none" 
               stroke="#667eea" 
-              stroke-width="10"
+              stroke-width="12"
               stroke-dasharray="502.4"
               stroke-dashoffset="502.4"
-              id="progress-circle"
               transform="rotate(-90 100 100)"
-              style="transition: stroke-dashoffset 1s ease;"
+              style="transition: stroke-dashoffset 1.5s ease, stroke 1s ease;"
             />
           </svg>
-          <div class="score-text">
-            <div class="score-value" id="scoreValue">0</div>
-            <div class="score-label">Score</div>
-          </div>
+          <div class="score-value" id="score-value">0</div>
+          <div class="score-label">Awesome Score</div>
         </div>
-        
-        <div class="gaps-list" id="gapsList"></div>
-        
-        <button class="btn" onclick="optimizeRepo()" style="width: 100%; justify-content: center; margin-top: 30px;">
+
+        <div class="gaps-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Identified Gaps
+          </h3>
+          <div id="gaps-list"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="proceedToOptimize()">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           Optimize Now
         </button>
       </div>
     </div>
   </div>
-  
+
   <script>
-    const username = localStorage.getItem('username');
-    const repo = JSON.parse(localStorage.getItem('selectedRepo') || '{}');
-    
-    if (!username || !repo.url) {
-      window.location.href = '/repos.html';
+    const userId = localStorage.getItem('userId');
+    const repoData = JSON.parse(localStorage.getItem('selectedRepo') || '{}');
+
+    if (!userId || !repoData.name) {
+      window.location.href = '/repos';
     }
-    
-    document.getElementById('repoName').innerHTML = `
-      <i class="fa-solid fa-code"></i>
-      ${repo.name}
+
+    document.getElementById('repo-info').innerHTML = `
+      <div class="repo-name">
+        <i class="fa-solid fa-code"></i>
+        ${repoData.full_name}
+      </div>
+      <div class="repo-description">${repoData.description || 'No description'}</div>
     `;
-    
-    async function analyzeRepo() {
-      const awesomeList = document.getElementById('awesomeList').value;
-      
-      if (!awesomeList) {
-        alert('Please select an awesome list');
-        return;
-      }
-      
-      const analyzeBtn = document.getElementById('analyzeBtn');
-      analyzeBtn.disabled = true;
-      analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
-      
+
+    let analysisResult = null;
+
+    document.getElementById('analyze-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const awesomeList = document.getElementById('awesome-list').value;
+
+      if (!awesomeList) return;
+
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('loading').classList.add('show');
+
       try {
         const response = await fetch('/api/analyze', {
           method: 'POST',
@@ -303,84 +419,89 @@
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            username,
-            repoUrl: repo.url,
+            userId,
+            repoData,
             awesomeList
           })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
-          displayResults(data);
-          localStorage.setItem('analysisResult', JSON.stringify(data));
-          localStorage.setItem('selectedAwesomeList', awesomeList);
+          analysisResult = {
+            ...data,
+            awesomeList,
+            repoData
+          };
+          displayResults(data.analysis);
         } else {
-          alert(data.message || 'Analysis failed');
-          analyzeBtn.disabled = false;
-          analyzeBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Repository';
+          alert('Analysis failed: ' + data.message);
+          document.getElementById('form-section').style.display = 'block';
         }
       } catch (error) {
+        console.error('Analysis error:', error);
         alert('Network error. Please try again.');
-        analyzeBtn.disabled = false;
-        analyzeBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Repository';
+        document.getElementById('form-section').style.display = 'block';
+      } finally {
+        document.getElementById('loading').classList.remove('show');
       }
-    }
-    
-    function displayResults(data) {
-      document.getElementById('form').style.display = 'none';
-      document.getElementById('results').style.display = 'block';
-      
-      animateScore(data.score);
-      
-      const gapsList = document.getElementById('gapsList');
-      
-      if (data.gaps && data.gaps.length > 0) {
-        gapsList.innerHTML = '<h3 style="margin-bottom: 20px; color: #2d3748;">Issues to Fix</h3>' +
-          data.gaps.map(gap => `
-            <div class="gap-item ${gap.severity}">
-              <div class="gap-type">${gap.type} (${gap.severity})</div>
-              <div class="gap-message">${gap.message}</div>
-            </div>
-          `).join('');
-      } else {
-        gapsList.innerHTML = '<p style="color: #48bb78; text-align: center;">No major issues found!</p>';
-      }
-    }
-    
-    function animateScore(score) {
-      const circle = document.getElementById('progress-circle');
-      const text = document.getElementById('scoreValue');
-      
+    });
+
+    function displayResults(analysis) {
+      document.getElementById('results').classList.add('show');
+
+      const score = analysis.score;
+      const progressCircle = document.getElementById('progress-circle');
+      const scoreValue = document.getElementById('score-value');
+
       const circumference = 2 * Math.PI * 80;
       const offset = circumference - (score / 100) * circumference;
-      
+
       setTimeout(() => {
-        circle.style.strokeDashoffset = offset;
-      }, 100);
-      
-      let current = 0;
-      const increment = score / 50;
-      const interval = setInterval(() => {
-        current += increment;
-        if (current >= score) {
-          current = score;
-          clearInterval(interval);
+        progressCircle.style.strokeDashoffset = offset;
+
+        if (score >= 80) {
+          progressCircle.style.stroke = '#48bb78';
+        } else if (score >= 60) {
+          progressCircle.style.stroke = '#ed8936';
+        } else {
+          progressCircle.style.stroke = '#f56565';
         }
-        text.textContent = Math.floor(current);
-      }, 20);
-      
-      if (score >= 80) {
-        circle.style.stroke = '#48bb78';
-      } else if (score >= 60) {
-        circle.style.stroke = '#ed8936';
+
+        animateScore(score);
+      }, 100);
+
+      const gapsList = document.getElementById('gaps-list');
+      if (analysis.gaps && analysis.gaps.length > 0) {
+        gapsList.innerHTML = analysis.gaps.map(gap => `
+          <div class="gap-item ${gap.severity}">
+            <div class="gap-type">${gap.type}</div>
+            <div class="gap-message">${gap.message}</div>
+          </div>
+        `).join('');
       } else {
-        circle.style.stroke = '#f56565';
+        gapsList.innerHTML = '<p style="text-align: center; color: #48bb78;">No major gaps identified!</p>';
       }
     }
-    
-    function optimizeRepo() {
-      window.location.href = '/optimize.html';
+
+    function animateScore(target) {
+      const scoreValue = document.getElementById('score-value');
+      let current = 0;
+      const increment = Math.ceil(target / 40);
+
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        scoreValue.textContent = current;
+      }, 30);
+    }
+
+    function proceedToOptimize() {
+      localStorage.setItem('analysisResult', JSON.stringify(analysisResult));
+      window.location.href = '/optimize';
     }
   </script>
 </body>
