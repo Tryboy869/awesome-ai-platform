@@ -759,9 +759,7 @@ app.post('/api/optimize', async (req, res) => {
       'CONTRIBUTING.md'
     );
     
-    // Lire 3 PRs récemment mergées pour voir les patterns
-    const recentPRs = await backend.getRecentMergedPRs(user.github_token, 'sindresorhus', awesomeList);
-    
+    // Charger patterns (pas de PRs pour l'instant - simplification)
     const patterns = await backend.getPatternsByAwesomeList(awesomeList);
     
     const prompt = `
@@ -787,12 +785,6 @@ ${awesomeContributing ? awesomeContributing.substring(0, 2000) : 'Not found'}
 ## Structure from ${awesomeList} README:
 ${awesomeReadme ? awesomeReadme.substring(0, 2000) : 'Not found'}
 
-# RECENTLY MERGED PRs (SUCCESS EXAMPLES)
-${recentPRs.slice(0, 3).map(pr => `
-PR: ${pr.title}
-Description: ${pr.body?.substring(0, 300)}
-`).join('\n---\n')}
-
 # LEARNED PATTERNS
 ${patterns.slice(0, 5).map(p => `- ${p.pattern_description}`).join('\n')}
 
@@ -801,10 +793,10 @@ Generate COMPLETE and DETAILED optimizations:
 
 1. **README.md**: Write a FULL, PRODUCTION-READY README with:
    - Awesome badge at top: [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-   - Clear project description
-   - Installation instructions (real commands, not placeholders)
-   - Usage examples (real code, not "TODO")
-   - Features list
+   - Clear project description (2-3 sentences explaining what it does)
+   - Installation instructions (real npm/pip/cargo commands)
+   - Usage examples (real code showing how to use it)
+   - Features list (bullet points of key features)
    - Contributing section
    - License mention
 
@@ -812,24 +804,31 @@ Generate COMPLETE and DETAILED optimizations:
 
 3. **Badges**: Real GitHub badges URLs (stars, license, CI if applicable)
 
-4. **PR Title**: Follow format from recent merged PRs
+4. **PR Title**: Format: "Add ${repo} - [One-line description]"
 
-5. **PR Description**: Detailed, professional, following contributing guidelines
+5. **PR Description**: Include:
+   - What the project does
+   - Why it belongs in ${awesomeList}
+   - Key features (3-5 bullet points)
+   - Link to repo
 
-CRITICAL: NO PLACEHOLDERS, NO "TODO", NO GENERIC TEXT.
-Everything must be CONCRETE and READY TO USE.
+CRITICAL RULES:
+- NO PLACEHOLDERS like "TODO" or "Coming soon"
+- NO GENERIC TEXT like "This is a great project"
+- Use REAL CODE EXAMPLES from the actual repo content
+- Be SPECIFIC and CONCRETE
+- README must be minimum 50 lines
 
-RETURN ONLY THIS JSON:
+RETURN ONLY THIS JSON (NO MARKDOWN FENCES):
 {
   "optimizations": {
-    "readme": "FULL README CONTENT HERE (minimum 50 lines, with real examples)",
-    "license": "MIT" or "Apache-2.0" or keep current,
+    "readme": "FULL README CONTENT HERE",
+    "license": "MIT",
     "addAwesomeBadge": true,
     "badges": ["https://img.shields.io/github/stars/${owner}/${repo}", "https://img.shields.io/github/license/${owner}/${repo}"],
-    "prTitle": "Add ${repo} - [One-line description]",
-    "prDescription": "DETAILED PR description with:\n- What the project does\n- Why it belongs in ${awesomeList}\n- Features\n- Examples"
-  },
-  "reasoning": "Why these optimizations will get the PR merged"
+    "prTitle": "Add ${repo} - Brief description",
+    "prDescription": "Detailed PR description"
+  }
 }
 `;
     
