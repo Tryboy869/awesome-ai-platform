@@ -6,12 +6,8 @@
   <title>Login - Awesome AI Platform</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -21,371 +17,257 @@
       justify-content: center;
       padding: 20px;
     }
-
+    
     .login-container {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+      background: white;
       border-radius: 20px;
       padding: 40px;
       max-width: 500px;
       width: 100%;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
     }
-
+    
     .logo {
       text-align: center;
       margin-bottom: 30px;
     }
-
-    .logo i {
-      font-size: 60px;
-      color: #667eea;
+    
+    .logo-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 40px;
       margin-bottom: 15px;
     }
-
+    
     h1 {
-      font-size: 28px;
-      color: #2d3748;
       text-align: center;
+      color: #2d3748;
+      font-size: 28px;
       margin-bottom: 10px;
     }
-
+    
     .subtitle {
       text-align: center;
       color: #718096;
-      font-size: 14px;
       margin-bottom: 30px;
     }
-
+    
     .form-group {
       margin-bottom: 20px;
     }
-
+    
     label {
       display: block;
-      font-size: 14px;
-      font-weight: 600;
       color: #2d3748;
+      font-weight: 600;
       margin-bottom: 8px;
     }
-
+    
     input {
       width: 100%;
-      padding: 12px 15px;
-      font-size: 16px;
+      padding: 14px;
       border: 2px solid #e2e8f0;
       border-radius: 10px;
-      transition: all 0.3s ease;
+      font-size: 16px;
+      transition: border-color 0.3s;
     }
-
+    
     input:focus {
       outline: none;
       border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
     }
-
+    
     .help-text {
-      font-size: 12px;
+      font-size: 13px;
       color: #718096;
       margin-top: 8px;
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
     }
-
-    .help-text i {
-      margin-top: 2px;
-    }
-
-    .help-link {
+    
+    .help-text a {
       color: #667eea;
       text-decoration: none;
-      font-weight: 600;
     }
-
-    .help-link:hover {
+    
+    .help-text a:hover {
       text-decoration: underline;
     }
-
+    
     .btn {
       width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 600;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
       border: none;
       border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: transform 0.3s, box-shadow 0.3s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
     }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      margin-bottom: 15px;
-    }
-
-    .btn-primary:hover {
+    
+    .btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
     }
-
-    .btn-primary:disabled {
+    
+    .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-
-    .btn-secondary {
-      background: white;
-      color: #667eea;
-      border: 2px solid #667eea;
-    }
-
-    .btn-secondary:hover {
-      background: #f7fafc;
-    }
-
+    
     .alert {
-      padding: 12px 15px;
-      border-radius: 10px;
+      padding: 12px 16px;
+      border-radius: 8px;
       margin-bottom: 20px;
       display: none;
-      align-items: center;
-      gap: 10px;
     }
-
-    .alert.show {
-      display: flex;
-    }
-
+    
     .alert-error {
       background: #fed7d7;
       color: #c53030;
       border: 1px solid #fc8181;
     }
-
+    
     .alert-success {
       background: #c6f6d5;
-      color: #22543d;
-      border: 1px solid #68d391;
+      color: #2f855a;
+      border: 1px solid #9ae6b4;
     }
-
-    .loading {
-      display: none;
+    
+    .back-link {
       text-align: center;
       margin-top: 20px;
     }
-
-    .loading.show {
-      display: block;
-    }
-
-    .spinner {
-      border: 3px solid #e2e8f0;
-      border-top: 3px solid #667eea;
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 10px;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .required-permissions {
-      background: #f7fafc;
-      padding: 15px;
-      border-radius: 10px;
-      margin-top: 20px;
-      font-size: 13px;
-      color: #718096;
-    }
-
-    .required-permissions h4 {
-      font-size: 14px;
-      color: #2d3748;
-      margin-bottom: 10px;
-    }
-
-    .required-permissions ul {
-      list-style: none;
-      padding-left: 0;
-    }
-
-    .required-permissions li {
-      padding: 5px 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .required-permissions li i {
+    
+    .back-link a {
       color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
     }
-
+    
     @media (max-width: 768px) {
       .login-container {
         padding: 30px 20px;
       }
-
-      h1 {
-        font-size: 24px;
-      }
+      h1 { font-size: 24px; }
     }
   </style>
 </head>
 <body>
   <div class="login-container">
     <div class="logo">
-      <i class="fa-brands fa-github"></i>
+      <div class="logo-icon">
+        <i class="fab fa-github"></i>
+      </div>
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Login with your GitHub Personal Access Token</p>
     </div>
-
-    <h1>Connect Your GitHub</h1>
-    <p class="subtitle">Enter your GitHub Personal Access Token to get started</p>
-
-    <div id="alert" class="alert">
-      <i class="fa-solid fa-circle-exclamation"></i>
-      <span id="alert-message"></span>
-    </div>
-
-    <form id="login-form">
+    
+    <div id="alert" class="alert"></div>
+    
+    <form id="loginForm">
       <div class="form-group">
-        <label for="github-token">
-          <i class="fa-solid fa-key"></i>
+        <label for="githubToken">
+          <i class="fas fa-key"></i>
           GitHub Personal Access Token
         </label>
         <input 
           type="password" 
-          id="github-token" 
-          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+          id="githubToken" 
+          placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
           required
         >
         <p class="help-text">
-          <i class="fa-solid fa-circle-info"></i>
-          <span>
-            Don't have a token? 
-            <a href="https://github.com/settings/tokens/new" target="_blank" class="help-link">
-              Create one here
-            </a>
-          </span>
+          Need a token? 
+          <a href="https://github.com/settings/tokens/new?scopes=repo,write:discussion,read:user" target="_blank">
+            Create one here
+          </a>
+          <br>
+          Required scopes: repo, write:discussion, read:user
         </p>
       </div>
-
-      <button type="submit" class="btn btn-primary" id="login-btn">
-        <i class="fa-solid fa-right-to-bracket"></i>
-        <span>Login with GitHub</span>
-      </button>
-
-      <button type="button" class="btn btn-secondary" onclick="window.location.href='/'">
-        <i class="fa-solid fa-arrow-left"></i>
-        Back to Home
+      
+      <button type="submit" class="btn" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Login</span>
       </button>
     </form>
-
-    <div id="loading" class="loading">
-      <div class="spinner"></div>
-      <p>Validating your GitHub token...</p>
-    </div>
-
-    <div class="required-permissions">
-      <h4>
-        <i class="fa-solid fa-shield-halved"></i>
-        Required Token Permissions
-      </h4>
-      <ul>
-        <li>
-          <i class="fa-solid fa-check"></i>
-          <strong>repo</strong> - Full control of repositories
-        </li>
-        <li>
-          <i class="fa-solid fa-check"></i>
-          <strong>write:discussion</strong> - Create pull requests
-        </li>
-        <li>
-          <i class="fa-solid fa-check"></i>
-          <strong>read:user</strong> - Read user profile
-        </li>
-      </ul>
+    
+    <div class="back-link">
+      <a href="index.html">
+        <i class="fas fa-arrow-left"></i>
+        Back to home
+      </a>
     </div>
   </div>
-
+  
   <script>
-    const form = document.getElementById('login-form');
-    const tokenInput = document.getElementById('github-token');
-    const loginBtn = document.getElementById('login-btn');
-    const loading = document.getElementById('loading');
-    const alert = document.getElementById('alert');
-    const alertMessage = document.getElementById('alert-message');
-
+    const form = document.getElementById('loginForm');
+    const alertDiv = document.getElementById('alert');
+    const loginBtn = document.getElementById('loginBtn');
+    
     function showAlert(message, type = 'error') {
-      alert.className = `alert alert-${type} show`;
-      alertMessage.textContent = message;
+      alertDiv.textContent = message;
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.style.display = 'block';
+      
       setTimeout(() => {
-        alert.classList.remove('show');
+        alertDiv.style.display = 'none';
       }, 5000);
     }
-
+    
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-
-      const token = tokenInput.value.trim();
-
-      if (!token) {
+      
+      const githubToken = document.getElementById('githubToken').value.trim();
+      
+      if (!githubToken) {
         showAlert('Please enter your GitHub token');
         return;
       }
-
-      if (!token.startsWith('ghp_') && !token.startsWith('github_pat_')) {
-        showAlert('Invalid GitHub token format');
-        return;
-      }
-
+      
       loginBtn.disabled = true;
-      loading.classList.add('show');
-
+      loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Logging in...</span>';
+      
       try {
-        const response = await fetch('/api/login', {
+        const response = await fetch('/api/auth/login', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            githubToken: token
-          })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ githubToken })
         });
-
+        
         const data = await response.json();
-
+        
         if (data.success) {
           localStorage.setItem('userId', data.user.id);
-          localStorage.setItem('username', data.user.username);
-          localStorage.setItem('avatar', data.user.avatar);
-          localStorage.setItem('creditsUsed', data.user.credits_used);
-          localStorage.setItem('creditsLimit', data.user.credits_limit);
+          localStorage.setItem('username', data.user.github_username);
           localStorage.setItem('isAdmin', data.user.is_admin);
-
+          
           showAlert('Login successful! Redirecting...', 'success');
-
+          
           setTimeout(() => {
-            window.location.href = '/dashboard';
+            window.location.href = 'dashboard.html';
           }, 1000);
         } else {
-          showAlert(data.message || 'Login failed');
+          showAlert(data.message || 'Invalid GitHub token');
           loginBtn.disabled = false;
-          loading.classList.remove('show');
+          loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> <span>Login</span>';
         }
       } catch (error) {
-        console.error('Login error:', error);
         showAlert('Network error. Please try again.');
         loginBtn.disabled = false;
-        loading.classList.remove('show');
+        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> <span>Login</span>';
       }
     });
   </script>
