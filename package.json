@@ -1,7 +1,7 @@
 {
   "name": "awesome-ai-platform",
   "version": "1.0.0",
-  "description": "AI-powered platform to optimize and submit repos to awesome lists",
+  "description": "AI-powered platform to automatically optimize and submit repos to awesome lists",
   "main": "api.js",
   "type": "module",
   "scripts": {
