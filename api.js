@@ -583,6 +583,23 @@ app.post('/api/user/config-ai', async (req, res) => {
   }
 });
 
+app.post('/api/ai/fetch-models', async (req, res) => {
+  try {
+    const { provider, apiKey } = req.body;
+    
+    if (!provider || !apiKey) {
+      return res.status(400).json({ success: false, message: 'Missing provider or API key' });
+    }
+    
+    const models = await backend.fetchAvailableModels(provider, apiKey);
+    
+    res.json({ success: true, models });
+  } catch (error) {
+    securityLogger.error('FETCH_MODELS_ERROR', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 app.get('/api/repos/:userId', async (req, res) => {
   try {
     const user = await backend.getUser(req.params.userId);
@@ -610,19 +627,94 @@ app.post('/api/analyze', async (req, res) => {
     
     const [owner, repo] = repoUrl.split('/').slice(-2);
     
+    // 1. Lire le repo à analyser
     const readme = await backend.fetchRepoContent(user.github_token, owner, repo, 'README.md');
     const license = await backend.fetchRepoContent(user.github_token, owner, repo, 'LICENSE');
+    const contributing = await backend.fetchRepoContent(user.github_token, owner, repo, 'CONTRIBUTING.md');
+    const packageJson = await backend.fetchRepoContent(user.github_token, owner, repo, 'package.json');
+    
+    // 2. Lire l'awesome list officielle (README + CONTRIBUTING)
+    const awesomeReadme = await backend.fetchRepoContent(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      'README.md'
+    );
+    
+    const awesomeContributing = await backend.fetchRepoContent(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      'CONTRIBUTING.md'
+    );
+    
+    // 3. Lire les GitHub Actions du repo awesome (règles de validation)
+    const awesomeGHActions = await backend.fetchRepoContent(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      '.github/workflows/main.yml'
+    ) || await backend.fetchRepoContent(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      '.github/workflows/test.yml'
+    );
+    
+    // 4. Charger les patterns appris
+    const patterns = await backend.getPatternsByAwesomeList(awesomeList);
     
     const prompt = `
-Analyze this repository for ${awesomeList}:
+YOU ARE AN EXPERT AT ANALYZING GITHUB REPOSITORIES FOR AWESOME LISTS.
 
-README: ${readme ? readme.substring(0, 2000) : 'Missing'}
-LICENSE: ${license ? 'Present' : 'Missing'}
+# MISSION
+Analyze "${repo}" repository for submission to ${awesomeList}.
 
-Return JSON:
+# REPOSITORY TO ANALYZE
+README.md:
+${readme ? readme.substring(0, 3000) : '❌ MISSING README'}
+
+LICENSE:
+${license ? '✅ Present (' + license.substring(0, 100) + ')' : '❌ MISSING'}
+
+CONTRIBUTING.md:
+${contributing ? '✅ Present' : '❌ Missing'}
+
+package.json/metadata:
+${packageJson ? packageJson.substring(0, 500) : 'Not found'}
+
+# AWESOME LIST OFFICIAL REQUIREMENTS
+## ${awesomeList} README.md (Structure to follow):
+${awesomeReadme ? awesomeReadme.substring(0, 2000) : 'Not found'}
+
+## ${awesomeList} CONTRIBUTING.md (Submission rules):
+${awesomeContributing ? awesomeContributing.substring(0, 2000) : 'Not found'}
+
+## ${awesomeList} GitHub Actions (Automated checks):
+${awesomeGHActions ? awesomeGHActions.substring(0, 1500) : 'No automated checks found'}
+
+# LEARNED PATTERNS FROM SUCCESSFUL SUBMISSIONS
+${patterns.slice(0, 5).map(p => `- ${p.pattern_description} (${Math.round(p.success_rate * 100)}% success rate)`).join('\n')}
+
+# YOUR TASK
+1. Compare the repository against ALL requirements above
+2. Check if it matches the structure and quality of projects in the awesome list
+3. Verify it follows CONTRIBUTING.md rules
+4. Ensure it would pass GitHub Actions checks
+5. Identify ALL gaps and missing elements
+
+RETURN ONLY THIS JSON (NO MARKDOWN, NO EXPLANATION):
 {
   "score": <0-100>,
-  "gaps": [{"type": "string", "severity": "string", "message": "string"}]
+  "gaps": [
+    {
+      "type": "README|LICENSE|MAINTENANCE|DOCUMENTATION|EXAMPLES|BADGES|CONTRIBUTING|STRUCTURE",
+      "severity": "high|medium|low",
+      "message": "Specific issue description"
+    }
+  ],
+  "strengths": ["What the repo does well"],
+  "missingFromAwesome": ["Features present in other awesome projects but missing here"]
 }
 `;
     
@@ -645,24 +737,99 @@ app.post('/api/optimize', async (req, res) => {
       return res.status(400).json({ success: false, message: 'AI provider not configured' });
     }
     
+    const [owner, repo] = repoUrl.split('/').slice(-2);
+    
+    // Lire le repo actuel
+    const currentReadme = await backend.fetchRepoContent(user.github_token, owner, repo, 'README.md');
+    const currentLicense = await backend.fetchRepoContent(user.github_token, owner, repo, 'LICENSE');
+    const packageJson = await backend.fetchRepoContent(user.github_token, owner, repo, 'package.json');
+    
+    // Lire l'awesome list pour voir la structure
+    const awesomeReadme = await backend.fetchRepoContent(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      'README.md'
+    );
+    
+    const awesomeContributing = await backend.fetchRepoContent(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      'CONTRIBUTING.md'
+    );
+    
+    // Lire 3 PRs récemment mergées pour voir les patterns
+    const recentPRs = await backend.getRecentMergedPRs(user.github_token, 'sindresorhus', awesomeList);
+    
     const patterns = await backend.getPatternsByAwesomeList(awesomeList);
     
     const prompt = `
-Generate optimizations for ${awesomeList}.
+YOU ARE AN EXPERT AT OPTIMIZING GITHUB REPOSITORIES FOR AWESOME LISTS.
 
-PATTERNS LEARNED:
-${patterns.map(p => p.pattern_description).join('\n')}
+# MISSION
+Generate COMPLETE, PRODUCTION-READY optimizations for "${repo}" to be submitted to ${awesomeList}.
 
-Return JSON:
+# CURRENT REPOSITORY STATE
+README.md:
+${currentReadme || '❌ MISSING'}
+
+LICENSE:
+${currentLicense || '❌ MISSING'}
+
+package.json:
+${packageJson || 'Not found'}
+
+# AWESOME LIST REQUIREMENTS
+## ${awesomeList} CONTRIBUTING.md:
+${awesomeContributing ? awesomeContributing.substring(0, 2000) : 'Not found'}
+
+## Structure from ${awesomeList} README:
+${awesomeReadme ? awesomeReadme.substring(0, 2000) : 'Not found'}
+
+# RECENTLY MERGED PRs (SUCCESS EXAMPLES)
+${recentPRs.slice(0, 3).map(pr => `
+PR: ${pr.title}
+Description: ${pr.body?.substring(0, 300)}
+`).join('\n---\n')}
+
+# LEARNED PATTERNS
+${patterns.slice(0, 5).map(p => `- ${p.pattern_description}`).join('\n')}
+
+# YOUR TASK
+Generate COMPLETE and DETAILED optimizations:
+
+1. **README.md**: Write a FULL, PRODUCTION-READY README with:
+   - Awesome badge at top: [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+   - Clear project description
+   - Installation instructions (real commands, not placeholders)
+   - Usage examples (real code, not "TODO")
+   - Features list
+   - Contributing section
+   - License mention
+
+2. **LICENSE**: Full MIT license text if missing
+
+3. **Badges**: Real GitHub badges URLs (stars, license, CI if applicable)
+
+4. **PR Title**: Follow format from recent merged PRs
+
+5. **PR Description**: Detailed, professional, following contributing guidelines
+
+CRITICAL: NO PLACEHOLDERS, NO "TODO", NO GENERIC TEXT.
+Everything must be CONCRETE and READY TO USE.
+
+RETURN ONLY THIS JSON:
 {
   "optimizations": {
-    "readme": "Complete optimized README",
-    "license": "MIT",
+    "readme": "FULL README CONTENT HERE (minimum 50 lines, with real examples)",
+    "license": "MIT" or "Apache-2.0" or keep current,
     "addAwesomeBadge": true,
-    "badges": ["stars", "license"],
-    "prTitle": "Add project-name",
-    "prDescription": "Detailed description"
-  }
+    "badges": ["https://img.shields.io/github/stars/${owner}/${repo}", "https://img.shields.io/github/license/${owner}/${repo}"],
+    "prTitle": "Add ${repo} - [One-line description]",
+    "prDescription": "DETAILED PR description with:\n- What the project does\n- Why it belongs in ${awesomeList}\n- Features\n- Examples"
+  },
+  "reasoning": "Why these optimizations will get the PR merged"
 }
 `;
     
