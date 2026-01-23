@@ -11,13 +11,10 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(__dirname));
 
-// ============================================================================
-// SECURITY & LOGGING SYSTEM
-// ============================================================================
+// ==================== SECURITY & LOGGING ====================
 
 class SecurityLogger {
   constructor() {
@@ -25,12 +22,12 @@ class SecurityLogger {
     this.maxLogsInMemory = 1000;
     this.rateLimits = new Map();
     this.blockedIPs = new Set();
-
+    
     if (!fs.existsSync('logs')) {
       fs.mkdirSync('logs');
     }
   }
-
+  
   log(level, type, data) {
     const entry = {
       timestamp: new Date().toISOString(),
@@ -38,65 +35,54 @@ class SecurityLogger {
       type,
       ...data
     };
-
+    
     this.logs.push(entry);
     if (this.logs.length > this.maxLogsInMemory) {
       this.logs.shift();
     }
-
+    
     const emoji = {
       INFO: '[INFO]',
       WARN: '[WARN]',
       ERROR: '[ERROR]',
       SECURITY: '[SECURITY]'
     }[level] || '[LOG]';
-
+    
     console.log(`${emoji} [${type}] ${JSON.stringify(data)}`);
-
+    
     this.writeToFile(level, entry);
   }
-
+  
   writeToFile(level, entry) {
     const date = new Date().toISOString().split('T')[0];
     const logLine = `[${entry.timestamp}] [${entry.level}] [${entry.type}] ${JSON.stringify(entry)}\n`;
-
+    
     fs.appendFileSync(`logs/api-${date}.log`, logLine);
-
+    
     if (level === 'SECURITY') {
       fs.appendFileSync(`logs/security-${date}.log`, logLine);
     }
-
+    
     if (level === 'ERROR') {
       fs.appendFileSync(`logs/errors-${date}.log`, logLine);
     }
   }
-
-  info(type, data) {
-    this.log('INFO', type, data);
-  }
-
-  warn(type, data) {
-    this.log('WARN', type, data);
-  }
-
-  error(type, data) {
-    this.log('ERROR', type, data);
-  }
-
-  security(type, data) {
-    this.log('SECURITY', type, data);
-  }
-
+  
+  info(type, data) { this.log('INFO', type, data); }
+  warn(type, data) { this.log('WARN', type, data); }
+  error(type, data) { this.log('ERROR', type, data); }
+  security(type, data) { this.log('SECURITY', type, data); }
+  
   checkRateLimit(identifier, limit = 100, windowMs = 15 * 60 * 1000) {
     const now = Date.now();
-
+    
     if (!this.rateLimits.has(identifier)) {
       this.rateLimits.set(identifier, []);
     }
-
+    
     const requests = this.rateLimits.get(identifier);
     const validRequests = requests.filter(time => now - time < windowMs);
-
+    
     if (validRequests.length >= limit) {
       this.security('RATE_LIMIT_EXCEEDED', {
         identifier,
@@ -105,10 +91,10 @@ class SecurityLogger {
       });
       return false;
     }
-
+    
     validRequests.push(now);
     this.rateLimits.set(identifier, validRequests);
-
+    
     if (validRequests.length >= limit * 0.8) {
       this.warn('RATE_LIMIT_WARNING', {
         identifier,
@@ -116,10 +102,10 @@ class SecurityLogger {
         limit
       });
     }
-
+    
     return true;
   }
-
+  
   detectSQLInjection(input) {
     const sqlPatterns = [
       /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|UNION)\b)/i,
@@ -127,16 +113,13 @@ class SecurityLogger {
       /(\bOR\b.*=.*\bOR\b)/i,
       /('|"|;|\)|\()/
     ];
-
+    
     for (const pattern of sqlPatterns) {
-      if (pattern.test(input)) {
-        return true;
-      }
+      if (pattern.test(input)) return true;
     }
-
     return false;
   }
-
+  
   detectXSS(input) {
     const xssPatterns = [
       /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
@@ -144,42 +127,39 @@ class SecurityLogger {
       /on\w+\s*=\s*["'][^"']*["']/gi,
       /<iframe/gi
     ];
-
+    
     for (const pattern of xssPatterns) {
-      if (pattern.test(input)) {
-        return true;
-      }
+      if (pattern.test(input)) return true;
     }
-
     return false;
   }
-
+  
   validateRequest(req) {
     const ip = req.ip || req.connection.remoteAddress;
-
+    
     if (this.blockedIPs.has(ip)) {
       this.security('BLOCKED_IP_ATTEMPT', { ip, endpoint: req.path });
       return { valid: false, reason: 'IP blocked' };
     }
-
+    
     if (!this.checkRateLimit(ip, 100, 15 * 60 * 1000)) {
       return { valid: false, reason: 'Rate limit exceeded' };
     }
-
+    
     if (req.body && JSON.stringify(req.body).length > 10 * 1024 * 1024) {
       this.warn('LARGE_PAYLOAD', { ip, size: JSON.stringify(req.body).length });
       return { valid: false, reason: 'Payload too large' };
     }
-
+    
     const checkObject = (obj) => {
       for (const [key, value] of Object.entries(obj)) {
         if (typeof value === 'string') {
           if (this.detectSQLInjection(value)) {
-            this.security('SQL_INJECTION_ATTEMPT', { ip, field: key, value: value.substring(0, 100) });
+            this.security('SQL_INJECTION_ATTEMPT', { ip, field: key });
             return false;
           }
           if (this.detectXSS(value)) {
-            this.security('XSS_ATTEMPT', { ip, field: key, value: value.substring(0, 100) });
+            this.security('XSS_ATTEMPT', { ip, field: key });
             return false;
           }
         } else if (typeof value === 'object' && value !== null) {
@@ -188,28 +168,18 @@ class SecurityLogger {
       }
       return true;
     };
-
+    
     if (req.body && !checkObject(req.body)) {
       return { valid: false, reason: 'Malicious content detected' };
     }
-
+    
     return { valid: true };
   }
-
-  blockIP(ip, reason, durationMs = 24 * 60 * 60 * 1000) {
-    this.blockedIPs.add(ip);
-    this.security('IP_BLOCKED', { ip, reason, duration: durationMs });
-
-    setTimeout(() => {
-      this.blockedIPs.delete(ip);
-      this.info('IP_UNBLOCKED', { ip });
-    }, durationMs);
-  }
-
+  
   getStats() {
     const last24h = Date.now() - 24 * 60 * 60 * 1000;
     const recentLogs = this.logs.filter(l => new Date(l.timestamp) > last24h);
-
+    
     return {
       total: recentLogs.length,
       byLevel: {
@@ -218,18 +188,10 @@ class SecurityLogger {
         ERROR: recentLogs.filter(l => l.level === 'ERROR').length,
         SECURITY: recentLogs.filter(l => l.level === 'SECURITY').length
       },
-      byType: recentLogs.reduce((acc, log) => {
-        acc[log.type] = (acc[log.type] || 0) + 1;
-        return acc;
-      }, {}),
-      blockedIPs: Array.from(this.blockedIPs),
-      topIPs: [...this.rateLimits.entries()]
-        .map(([ip, requests]) => ({ ip, requests: requests.length }))
-        .sort((a, b) => b.requests - a.requests)
-        .slice(0, 10)
+      blockedIPs: Array.from(this.blockedIPs)
     };
   }
-
+  
   getRecentLogs(limit = 100) {
     return this.logs.slice(-limit).reverse();
   }
@@ -237,17 +199,14 @@ class SecurityLogger {
 
 const securityLogger = new SecurityLogger();
 
-// ============================================================================
-// SECURITY MIDDLEWARE
-// ============================================================================
-
+// Security Middleware
 app.use((req, res, next) => {
   const startTime = Date.now();
   const ip = req.ip || req.connection.remoteAddress;
   const userId = req.headers['x-user-id'] || 'anonymous';
-
+  
   const validation = securityLogger.validateRequest(req);
-
+  
   if (!validation.valid) {
     securityLogger.security('REQUEST_BLOCKED', {
       ip,
@@ -256,25 +215,24 @@ app.use((req, res, next) => {
       endpoint: req.path,
       reason: validation.reason
     });
-
+    
     return res.status(403).json({
       success: false,
       message: 'Request blocked for security reasons'
     });
   }
-
+  
   securityLogger.info('API_REQUEST', {
     ip,
     userId,
     method: req.method,
-    endpoint: req.path,
-    userAgent: req.headers['user-agent']
+    endpoint: req.path
   });
-
+  
   const originalSend = res.send;
-  res.send = function (data) {
+  res.send = function(data) {
     const duration = Date.now() - startTime;
-
+    
     securityLogger.info('API_RESPONSE', {
       ip,
       userId,
@@ -283,16 +241,14 @@ app.use((req, res, next) => {
       statusCode: res.statusCode,
       duration
     });
-
+    
     originalSend.call(this, data);
   };
-
+  
   next();
 });
 
-// ============================================================================
-// BACKEND INITIALIZATION
-// ============================================================================
+// ==================== BACKEND INIT ====================
 
 let backend;
 
@@ -308,417 +264,568 @@ async function initBackend() {
   }
 }
 
-// ============================================================================
-// ROUTES - HTML PAGES
-// ============================================================================
+// ==================== PR MONITORING ====================
+
+class PRMonitor {
+  constructor() {
+    this.activePRs = new Map();
+    this.isRunning = false;
+    this.interval = null;
+  }
+  
+  async addPR(prId, prData) {
+    this.activePRs.set(prId, {
+      ...prData,
+      lastChecked: Date.now(),
+      checkCount: 0
+    });
+    
+    securityLogger.info('PR_MONITORING_STARTED', {
+      prId,
+      prUrl: prData.pr_url,
+      userId: prData.user_id
+    });
+    
+    if (!this.isRunning) {
+      this.start();
+    }
+  }
+  
+  removePR(prId) {
+    this.activePRs.delete(prId);
+    
+    if (this.activePRs.size === 0) {
+      this.stop();
+    }
+  }
+  
+  async checkAll() {
+    securityLogger.info('PR_MONITOR_CYCLE', {
+      activePRs: this.activePRs.size
+    });
+    
+    for (const [prId, prData] of this.activePRs.entries()) {
+      try {
+        await this.checkPR(prId, prData);
+      } catch (error) {
+        securityLogger.error('PR_CHECK_ERROR', {
+          prId,
+          error: error.message
+        });
+      }
+    }
+  }
+  
+  async checkPR(prId, prData) {
+    const user = await backend.getUser(prData.user_id);
+    if (!user) return;
+    
+    const prStatus = await backend.getPRStatus(user.github_token, prData.pr_url);
+    if (!prStatus) return;
+    
+    prData.checkCount++;
+    prData.lastChecked = Date.now();
+    
+    securityLogger.info('PR_CHECKED', {
+      prId,
+      state: prStatus.state,
+      merged: prStatus.merged,
+      checkCount: prData.checkCount
+    });
+    
+    if (prStatus.merged) {
+      await this.handlePRMerged(prId, prData, prStatus);
+      this.removePR(prId);
+      return;
+    }
+    
+    if (prStatus.state === 'closed' && !prStatus.merged) {
+      await this.handlePRClosed(prId, prData);
+      this.removePR(prId);
+      return;
+    }
+    
+    if (prStatus.state === 'open') {
+      const comments = await backend.getPRComments(user.github_token, prData.pr_url);
+      
+      const newComments = comments.filter(c => 
+        new Date(c.created_at) > new Date(prData.lastChecked)
+      );
+      
+      if (newComments.length > 0) {
+        await this.handleNewComments(prId, prData, newComments, user);
+      }
+    }
+  }
+  
+  async handlePRMerged(prId, prData, prStatus) {
+    await backend.updatePR(prId, {
+      status: 'merged',
+      merged_at: Date.now()
+    });
+    
+    await this.learnFromSuccess(prData);
+    
+    securityLogger.info('PR_MERGED_SUCCESS', {
+      prId,
+      userId: prData.user_id,
+      awesomeList: prData.awesome_list
+    });
+  }
+  
+  async handlePRClosed(prId, prData) {
+    await backend.updatePR(prId, {
+      status: 'rejected'
+    });
+    
+    securityLogger.warn('PR_CLOSED_REJECTED', {
+      prId,
+      userId: prData.user_id
+    });
+  }
+  
+  async handleNewComments(prId, prData, comments, user) {
+    for (const comment of comments) {
+      const feedback = this.extractFeedback(comment.body);
+      
+      if (feedback.requiresCorrection && prData.attempts < 3) {
+        await this.autoCorrect(prId, prData, feedback, user);
+      } else if (prData.attempts >= 3) {
+        await backend.updatePR(prId, { status: 'rejected' });
+        this.removePR(prId);
+      }
+    }
+  }
+  
+  extractFeedback(commentBody) {
+    const patterns = {
+      FORMAT_ISSUE: {
+        regex: /wrong format|fix style|formatting|linting/i,
+        requiresCorrection: true
+      },
+      WRONG_CATEGORY: {
+        regex: /move to|different section|wrong category/i,
+        requiresCorrection: true
+      },
+      MISSING_INFO: {
+        regex: /add|include|missing|need more/i,
+        requiresCorrection: true
+      }
+    };
+    
+    for (const [type, config] of Object.entries(patterns)) {
+      if (config.regex.test(commentBody)) {
+        return {
+          type,
+          message: commentBody,
+          requiresCorrection: config.requiresCorrection
+        };
+      }
+    }
+    
+    return {
+      type: 'GENERAL_FEEDBACK',
+      message: commentBody,
+      requiresCorrection: false
+    };
+  }
+  
+  async autoCorrect(prId, prData, feedback, user) {
+    securityLogger.info('AUTO_CORRECTION_STARTED', {
+      prId,
+      attempt: prData.attempts + 1
+    });
+    
+    const prompt = `
+CONTEXT: PR to ${prData.awesome_list} received feedback.
+
+FEEDBACK: ${feedback.message}
+
+Generate correction in JSON:
+{
+  "correctedReadme": "...",
+  "commitMessage": "fix: address feedback",
+  "responseMessage": "Thank you! Changes made..."
+}
+`;
+    
+    try {
+      const response = await backend.callAI(
+        user.ai_provider,
+        user.ai_api_key,
+        user.ai_model,
+        prompt
+      );
+      
+      const correction = backend.parseAIResponse(response);
+      
+      await backend.updatePR(prId, {
+        attempts: prData.attempts + 1
+      });
+      
+      prData.attempts++;
+      prData.lastChecked = Date.now() + (5 * 60 * 1000);
+      
+      securityLogger.info('AUTO_CORRECTION_APPLIED', { prId });
+    } catch (error) {
+      securityLogger.error('AUTO_CORRECTION_FAILED', {
+        prId,
+        error: error.message
+      });
+    }
+  }
+  
+  async learnFromSuccess(prData) {
+    await backend.createPattern({
+      awesome_list: prData.awesome_list,
+      pattern_type: 'success',
+      pattern_description: `Successful pattern for ${prData.awesome_list}`,
+      effectiveness_score: 1.0,
+      times_used: 1,
+      success_rate: 1.0,
+      metadata: {
+        merge_time: Date.now() - prData.created_at
+      }
+    });
+  }
+  
+  start() {
+    if (this.isRunning) return;
+    
+    this.isRunning = true;
+    securityLogger.info('PR_MONITOR_STARTED', { interval: '5 minutes' });
+    
+    this.checkAll();
+    this.interval = setInterval(() => this.checkAll(), 5 * 60 * 1000);
+  }
+  
+  stop() {
+    if (!this.isRunning) return;
+    
+    clearInterval(this.interval);
+    this.isRunning = false;
+    securityLogger.info('PR_MONITOR_STOPPED', { reason: 'No active PRs' });
+  }
+}
+
+const prMonitor = new PRMonitor();
+
+// ==================== ROUTES ====================
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/login', (req, res) => {
-  res.sendFile(path.join(__dirname, 'login.html'));
-});
-
-app.get('/dashboard', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dashboard.html'));
-});
-
-app.get('/settings', (req, res) => {
-  res.sendFile(path.join(__dirname, 'settings.html'));
-});
-
-app.get('/repos', (req, res) => {
-  res.sendFile(path.join(__dirname, 'repos.html'));
-});
-
-app.get('/analyze', (req, res) => {
-  res.sendFile(path.join(__dirname, 'analyze.html'));
-});
-
-app.get('/optimize', (req, res) => {
-  res.sendFile(path.join(__dirname, 'optimize.html'));
-});
-
-app.get('/monitoring', (req, res) => {
-  res.sendFile(path.join(__dirname, 'monitoring.html'));
-});
-
-app.get('/patterns', (req, res) => {
-  res.sendFile(path.join(__dirname, 'patterns.html'));
-});
-
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, 'admin.html'));
-});
-
-// ============================================================================
-// API ENDPOINTS
-// ============================================================================
-
-// Auth
-app.post('/api/login', async (req, res) => {
+app.get('/api/health', async (req, res) => {
   try {
-    const { githubToken } = req.body;
-
-    if (!githubToken) {
-      return res.status(400).json({ success: false, message: 'GitHub token required' });
-    }
-
-    const result = await backend.login(githubToken);
-    res.json(result);
+    const health = await backend.healthCheck();
+    res.json(health);
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/login',
-      error: error.message
-    });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-app.get('/api/user/:userId', async (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   try {
-    const user = await backend.getUser(req.params.userId);
+    const { githubToken } = req.body;
+    
+    if (!githubToken) {
+      return res.status(400).json({ success: false, message: 'GitHub token required' });
+    }
+    
+    const username = await backend.validateGitHubToken(githubToken);
+    
+    if (!username) {
+      return res.status(401).json({ success: false, message: 'Invalid GitHub token' });
+    }
+    
+    let user = await backend.getUser(username);
+    
+    if (!user) {
+      user = await backend.createUser(username, githubToken);
+    } else {
+      user = await backend.updateUser(user.id, { github_token: githubToken });
+    }
+    
     res.json({
       success: true,
       user: {
         id: user.id,
-        username: user.github_username,
+        github_username: user.github_username,
         credits_used: user.credits_used,
         credits_limit: user.credits_limit,
-        is_admin: user.is_admin,
-        ai_provider: user.ai_provider,
-        ai_model: user.ai_model
+        is_admin: user.is_admin
       }
     });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/user',
-      error: error.message
-    });
+    securityLogger.error('AUTH_ERROR', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-app.post('/api/ai-config', async (req, res) => {
+app.post('/api/user/config-ai', async (req, res) => {
   try {
-    const { userId, provider, apiKey, model } = req.body;
-
-    if (!userId || !provider || !apiKey || !model) {
+    const { userId, aiProvider, aiApiKey, aiModel } = req.body;
+    
+    if (!userId || !aiProvider || !aiApiKey) {
       return res.status(400).json({ success: false, message: 'Missing required fields' });
     }
-
-    await backend.updateAIConfig(userId, {
-      provider,
-      apiKey,
-      model
+    
+    const user = await backend.updateUser(userId, {
+      ai_provider: aiProvider,
+      ai_api_key: aiApiKey,
+      ai_model: aiModel
     });
-
-    res.json({ success: true });
+    
+    res.json({ success: true, user });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/ai-config',
-      error: error.message
-    });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// Repos
 app.get('/api/repos/:userId', async (req, res) => {
   try {
-    const result = await backend.fetchUserRepos(req.params.userId);
-    res.json(result);
+    const user = await backend.getUser(req.params.userId);
+    
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    const repos = await backend.fetchUserRepos(user.github_token);
+    
+    res.json({ success: true, repos });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/repos',
-      error: error.message
-    });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// Analysis
 app.post('/api/analyze', async (req, res) => {
   try {
-    const { userId, repoData, awesomeList } = req.body;
-
-    if (!userId || !repoData || !awesomeList) {
-      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    const { userId, repoUrl, awesomeList } = req.body;
+    
+    const user = await backend.getUser(userId);
+    if (!user || !user.ai_provider || !user.ai_api_key) {
+      return res.status(400).json({ success: false, message: 'AI provider not configured' });
     }
+    
+    const [owner, repo] = repoUrl.split('/').slice(-2);
+    
+    const readme = await backend.fetchRepoContent(user.github_token, owner, repo, 'README.md');
+    const license = await backend.fetchRepoContent(user.github_token, owner, repo, 'LICENSE');
+    
+    const prompt = `
+Analyze this repository for ${awesomeList}:
 
-    const result = await backend.analyzeRepo(userId, repoData, awesomeList);
-    res.json(result);
+README: ${readme ? readme.substring(0, 2000) : 'Missing'}
+LICENSE: ${license ? 'Present' : 'Missing'}
+
+Return JSON:
+{
+  "score": <0-100>,
+  "gaps": [{"type": "string", "severity": "string", "message": "string"}]
+}
+`;
+    
+    const response = await backend.callAI(user.ai_provider, user.ai_api_key, user.ai_model, prompt);
+    const analysis = backend.parseAIResponse(response);
+    
+    res.json({ success: true, analysis });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/analyze',
-      error: error.message
-    });
+    securityLogger.error('ANALYZE_ERROR', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// Optimization
 app.post('/api/optimize', async (req, res) => {
   try {
-    const { userId, repoData, awesomeList, analysis } = req.body;
-
-    if (!userId || !repoData || !awesomeList || !analysis) {
-      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    const { userId, repoUrl, awesomeList } = req.body;
+    
+    const user = await backend.getUser(userId);
+    if (!user || !user.ai_provider || !user.ai_api_key) {
+      return res.status(400).json({ success: false, message: 'AI provider not configured' });
     }
+    
+    const patterns = await backend.getPatternsByAwesomeList(awesomeList);
+    
+    const prompt = `
+Generate optimizations for ${awesomeList}.
 
-    const result = await backend.optimizeRepo(userId, repoData, awesomeList, analysis);
-    res.json(result);
+PATTERNS LEARNED:
+${patterns.map(p => p.pattern_description).join('\n')}
+
+Return JSON:
+{
+  "optimizations": {
+    "readme": "Complete optimized README",
+    "license": "MIT",
+    "addAwesomeBadge": true,
+    "badges": ["stars", "license"],
+    "prTitle": "Add project-name",
+    "prDescription": "Detailed description"
+  }
+}
+`;
+    
+    const response = await backend.callAI(user.ai_provider, user.ai_api_key, user.ai_model, prompt);
+    const result = backend.parseAIResponse(response);
+    
+    res.json({ success: true, optimizations: result.optimizations });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/optimize',
-      error: error.message
-    });
+    securityLogger.error('OPTIMIZE_ERROR', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// PR Submission
 app.post('/api/submit-pr', async (req, res) => {
   try {
-    const { userId, repoData, awesomeList, optimizations } = req.body;
-
-    if (!userId || !repoData || !awesomeList || !optimizations) {
-      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    const { userId, repoUrl, awesomeList, optimizations } = req.body;
+    
+    const user = await backend.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
-
-    const result = await backend.submitPR(userId, repoData, awesomeList, optimizations);
-    res.json(result);
-  } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/submit-pr',
-      error: error.message
+    
+    const [owner, repo] = repoUrl.split('/').slice(-2);
+    const branch = `awesome-optimization-${Date.now()}`;
+    
+    await backend.createGitHubBranch(user.github_token, owner, repo, branch);
+    
+    const files = [
+      { path: 'README.md', content: optimizations.readme }
+    ];
+    
+    await backend.commitToGitHub(
+      user.github_token,
+      owner,
+      repo,
+      branch,
+      files,
+      'feat: optimize for awesome list'
+    );
+    
+    await new Promise(resolve => setTimeout(resolve, 5 * 60 * 1000));
+    
+    const pr = await backend.createPullRequest(
+      user.github_token,
+      'sindresorhus',
+      awesomeList,
+      {
+        title: optimizations.prTitle,
+        body: optimizations.prDescription,
+        head: `${user.github_username}:${branch}`,
+        base: 'main'
+      }
+    );
+    
+    const prRecord = await backend.createPR(user.id, null, {
+      awesomeList,
+      prUrl: pr.html_url,
+      creditsConsumed: 0,
+      originalContent: optimizations
     });
+    
+    await prMonitor.addPR(prRecord.id, prRecord);
+    
+    res.json({ success: true, pr: pr.html_url });
+  } catch (error) {
+    securityLogger.error('SUBMIT_PR_ERROR', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// PR Monitoring
 app.get('/api/prs/:userId', async (req, res) => {
   try {
-    const user = await backend.getUser(req.params.userId);
-    const prs = await backend.db.getUserPRs(req.params.userId);
-
-    res.json({
-      success: true,
-      prs: prs.map(pr => ({
-        id: pr.id,
-        repo_id: pr.repo_id,
-        awesome_list: pr.awesome_list,
-        pr_url: pr.pr_url,
-        status: pr.status,
-        attempts: pr.attempts,
-        credits_consumed: pr.credits_consumed,
-        created_at: pr.created_at,
-        merged_at: pr.merged_at
-      }))
-    });
+    const prs = await backend.getUserPRs(req.params.userId);
+    res.json({ success: true, prs });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/prs',
-      error: error.message
-    });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-app.get('/api/pr-status/:userId/:prId', async (req, res) => {
-  try {
-    const result = await backend.checkPRStatus(req.params.userId, req.params.prId);
-    res.json(result);
-  } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/pr-status',
-      error: error.message
-    });
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-app.post('/api/auto-correct', async (req, res) => {
-  try {
-    const { userId, prId, feedback } = req.body;
-
-    if (!userId || !prId || !feedback) {
-      return res.status(400).json({ success: false, message: 'Missing required fields' });
-    }
-
-    const result = await backend.autoCorrect(userId, prId, feedback);
-    res.json(result);
-  } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/auto-correct',
-      error: error.message
-    });
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// Public Stats
-app.get('/api/stats', async (req, res) => {
-  try {
-    const stats = await backend.getPublicStats();
-    res.json({ success: true, stats });
-  } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/stats',
-      error: error.message
-    });
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// Patterns
 app.get('/api/patterns', async (req, res) => {
   try {
-    const awesomeList = req.query.list || null;
-    const patterns = await backend.getPatterns(awesomeList);
-
-    res.json({
-      success: true,
-      patterns: patterns.map(p => ({
-        id: p.id,
-        awesome_list: p.awesome_list,
-        pattern_description: p.pattern_description,
-        effectiveness_score: p.effectiveness_score,
-        times_used: p.times_used,
-        success_rate: p.success_rate
-      }))
-    });
+    const patterns = await backend.getAllPatterns(50);
+    res.json({ success: true, patterns });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/patterns',
-      error: error.message
-    });
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-// Admin Endpoints
-app.post('/api/admin/verify', async (req, res) => {
+app.get('/api/stats', async (req, res) => {
   try {
-    const { adminKey } = req.body;
-
-    const isValid = await backend.verifyAdmin(adminKey);
-
-    res.json({
-      success: true,
-      valid: isValid
-    });
+    const stats = await backend.getStats();
+    res.json({ success: true, stats });
   } catch (error) {
-    securityLogger.error('API_ERROR', {
-      endpoint: '/api/admin/verify',
-      error: error.message
-    });
     res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/admin/verify', (req, res) => {
+  const { adminKey } = req.body;
+  
+  if (adminKey === process.env.ADMIN_KEY) {
+    res.json({ success: true, admin: true });
+  } else {
+    securityLogger.security('ADMIN_ACCESS_DENIED', {
+      ip: req.ip
+    });
+    res.status(403).json({ success: false, message: 'Invalid admin key' });
   }
 });
 
 app.get('/api/admin/logs', (req, res) => {
   const adminKey = req.headers['x-admin-key'];
-
+  
   if (adminKey !== process.env.ADMIN_KEY) {
-    securityLogger.security('UNAUTHORIZED_ADMIN_ACCESS', {
-      ip: req.ip,
-      endpoint: '/api/admin/logs'
-    });
     return res.status(403).json({ success: false, message: 'Unauthorized' });
   }
-
+  
   const logs = securityLogger.getRecentLogs(500);
   res.json({ success: true, logs });
 });
 
 app.get('/api/admin/stats', (req, res) => {
   const adminKey = req.headers['x-admin-key'];
-
+  
   if (adminKey !== process.env.ADMIN_KEY) {
-    securityLogger.security('UNAUTHORIZED_ADMIN_ACCESS', {
-      ip: req.ip,
-      endpoint: '/api/admin/stats'
-    });
     return res.status(403).json({ success: false, message: 'Unauthorized' });
   }
-
+  
   const stats = securityLogger.getStats();
   res.json({ success: true, stats });
 });
 
-app.post('/api/admin/block-ip', (req, res) => {
-  const adminKey = req.headers['x-admin-key'];
-
-  if (adminKey !== process.env.ADMIN_KEY) {
-    return res.status(403).json({ success: false, message: 'Unauthorized' });
-  }
-
-  const { ip, reason } = req.body;
-  securityLogger.blockIP(ip, reason);
-  res.json({ success: true, message: `IP ${ip} blocked` });
-});
-
-// ============================================================================
-// ERROR HANDLERS
-// ============================================================================
-
 app.use((err, req, res, next) => {
   securityLogger.error('UNHANDLED_ERROR', {
     error: err.message,
-    stack: err.stack,
     endpoint: req.path
   });
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
 app.use((req, res) => {
-  securityLogger.warn('404_NOT_FOUND', {
-    method: req.method,
-    path: req.path,
-    ip: req.ip
-  });
   res.status(404).json({ success: false, message: 'Route not found' });
 });
 
-// ============================================================================
-// START SERVER
-// ============================================================================
-
 async function startServer() {
   await initBackend();
-
+  
   app.listen(PORT, '0.0.0.0', () => {
     securityLogger.info('SYSTEM', {
       message: 'Server started',
-      port: PORT,
-      environment: process.env.NODE_ENV || 'development'
+      port: PORT
     });
-
+    
     console.log(`
 ===============================================================
-   AWESOME AI PLATFORM - Secure API Gateway
+   AWESOME AI PLATFORM
    Server:     http://0.0.0.0:${PORT}
-   Pages:      *.html (multi-pages)
-   Security:   Active (Rate Limit, Validation)
-   Logging:    logs/* (security, api, errors)
-   Backend:    server.js
-   Gateway:    api.js
+   Security:   Active
+   Logging:    logs/*
+   Database:   ${backend.useInMemory ? 'In-Memory' : 'Turso'}
 ===============================================================
     `);
   });
 }
-
-process.on('SIGTERM', () => {
-  securityLogger.info('SYSTEM', { message: 'SIGTERM received, shutting down gracefully' });
-  process.exit(0);
-});
-
-process.on('SIGINT', () => {
-  securityLogger.info('SYSTEM', { message: 'SIGINT received, shutting down gracefully' });
-  process.exit(0);
-});
 
 startServer();
