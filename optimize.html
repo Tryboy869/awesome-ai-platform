@@ -3,434 +3,326 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Optimize Repository - Awesome AI Platform</title>
+  <title>Optimize & Submit - Awesome AI Platform</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: #f7fafc;
       min-height: 100vh;
-      padding: 20px;
     }
-
+    
+    .topbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 20px;
+    }
+    
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
     .container {
       max-width: 1000px;
       margin: 0 auto;
+      padding: 30px 20px;
     }
-
-    .navbar {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 15px;
-      padding: 15px 25px;
-      margin-bottom: 30px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    }
-
-    .navbar-brand {
-      font-size: 24px;
-      font-weight: bold;
-      color: #667eea;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-    }
-
-    .btn-back {
-      background: white;
-      color: #667eea;
-      border: 2px solid #667eea;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-back:hover {
-      background: #f7fafc;
-    }
-
+    
     .card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 20px;
-      padding: 40px;
-      margin-bottom: 30px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
     }
-
+    
     h1 {
-      font-size: 32px;
-      color: #2d3748;
+      font-size: 28px;
       margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      color: #2d3748;
     }
-
+    
     .subtitle {
-      font-size: 16px;
       color: #718096;
       margin-bottom: 30px;
     }
-
+    
     .loading {
-      display: none;
       text-align: center;
-      padding: 60px;
+      padding: 60px 20px;
     }
-
-    .loading.show {
-      display: block;
+    
+    .loading i {
+      font-size: 48px;
+      color: #667eea;
+      margin-bottom: 20px;
     }
-
-    .spinner {
-      border: 4px solid #e2e8f0;
-      border-top: 4px solid #667eea;
-      border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 20px;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .results {
+    
+    .preview-section {
       display: none;
     }
-
-    .results.show {
-      display: block;
-    }
-
-    .preview-section {
-      margin-bottom: 30px;
-    }
-
+    
     .section-title {
       font-size: 20px;
-      font-weight: 600;
+      font-weight: 700;
+      margin: 30px 0 15px;
       color: #2d3748;
-      margin-bottom: 15px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
-
+    
     .preview-box {
       background: #f7fafc;
       border: 2px solid #e2e8f0;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 20px;
-      max-height: 400px;
-      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+    
+    .preview-box pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
       font-family: 'Monaco', 'Courier New', monospace;
       font-size: 13px;
       line-height: 1.6;
       color: #2d3748;
-      white-space: pre-wrap;
-      word-wrap: break-word;
     }
-
-    .tabs {
+    
+    .badges-list {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 15px;
-      border-bottom: 2px solid #e2e8f0;
+      margin-top: 10px;
     }
-
-    .tab {
-      padding: 10px 20px;
-      border: none;
-      background: none;
-      font-size: 14px;
-      font-weight: 600;
-      color: #718096;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.3s ease;
-    }
-
-    .tab.active {
-      color: #667eea;
-      border-bottom-color: #667eea;
-    }
-
-    .tab:hover {
-      color: #667eea;
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    .reasoning-box {
+    
+    .badge-item {
+      padding: 6px 12px;
       background: #edf2f7;
-      border-left: 4px solid #667eea;
-      padding: 20px;
-      border-radius: 8px;
-      margin-bottom: 30px;
-    }
-
-    .reasoning-box h4 {
-      font-size: 16px;
+      border-radius: 6px;
+      font-size: 13px;
       color: #2d3748;
-      margin-bottom: 10px;
     }
-
-    .reasoning-box p {
-      font-size: 14px;
-      color: #4a5568;
-      line-height: 1.6;
+    
+    .actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
     }
-
+    
     .btn {
-      padding: 14px 28px;
-      font-size: 16px;
-      font-weight: 600;
+      flex: 1;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
       border: none;
       border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.3s ease;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
     }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      width: 100%;
-    }
-
-    .btn-primary:hover {
+    
+    .btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
     }
-
-    .btn-primary:disabled {
+    
+    .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-
+    
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+    
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    
+    .back-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
     @media (max-width: 768px) {
-      .card {
-        padding: 30px 20px;
-      }
-
-      h1 {
-        font-size: 28px;
-      }
-
-      .tabs {
-        overflow-x: auto;
-      }
+      .actions { flex-direction: column; }
+      h1 { font-size: 24px; }
     }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <div class="logo">
+      <i class="fas fa-rocket"></i>
+      Awesome AI Platform
+    </div>
+  </div>
+  
   <div class="container">
-    <nav class="navbar">
-      <a href="/dashboard" class="navbar-brand">
-        <i class="fa-solid fa-rocket"></i>
-        Awesome AI
-      </a>
-      <a href="/analyze" class="btn-back">
-        <i class="fa-solid fa-arrow-left"></i>
-        Back
-      </a>
-    </nav>
-
     <div class="card">
-      <h1>
-        <i class="fa-solid fa-wand-magic-sparkles"></i>
-        Optimize Repository
-      </h1>
-      <p class="subtitle">AI is generating optimized content for your repository</p>
-
-      <div id="loading" class="loading show">
-        <div class="spinner"></div>
-        <p>AI is working on optimizations...</p>
-        <p style="font-size: 14px; color: #718096; margin-top: 10px;">This may take 1-2 minutes</p>
+      <h1>Optimize & Submit</h1>
+      <p class="subtitle" id="repoName">Generating optimizations...</p>
+      
+      <div id="loadingSection" class="loading">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>AI is generating optimizations for your repository...</p>
+        <p style="font-size: 14px; color: #718096; margin-top: 10px;">This may take a minute</p>
       </div>
-
-      <div id="results" class="results">
-        <div class="reasoning-box">
-          <h4>
-            <i class="fa-solid fa-lightbulb"></i>
-            Why These Changes?
-          </h4>
-          <p id="reasoning-text"></p>
+      
+      <div id="previewSection" class="preview-section">
+        <h3 class="section-title">
+          <i class="fas fa-file-alt"></i>
+          Optimized README.md
+        </h3>
+        <div class="preview-box">
+          <pre id="readmePreview"></pre>
         </div>
-
-        <div class="preview-section">
-          <div class="tabs">
-            <button class="tab active" onclick="switchTab('readme')">
-              <i class="fa-solid fa-file"></i>
-              README.md
-            </button>
-            <button class="tab" onclick="switchTab('pr')">
-              <i class="fa-solid fa-code-pull-request"></i>
-              PR Details
-            </button>
-          </div>
-
-          <div id="readme-content" class="tab-content active">
-            <h3 class="section-title">
-              <i class="fa-solid fa-file-lines"></i>
-              Optimized README.md
-            </h3>
-            <div class="preview-box" id="readme-preview"></div>
-          </div>
-
-          <div id="pr-content" class="tab-content">
-            <h3 class="section-title">
-              <i class="fa-solid fa-heading"></i>
-              PR Title
-            </h3>
-            <div class="preview-box" id="pr-title" style="max-height: none;"></div>
-
-            <h3 class="section-title" style="margin-top: 20px;">
-              <i class="fa-solid fa-align-left"></i>
-              PR Description
-            </h3>
-            <div class="preview-box" id="pr-description"></div>
-          </div>
+        
+        <h3 class="section-title">
+          <i class="fas fa-badge-check"></i>
+          Badges to Add
+        </h3>
+        <div class="badges-list" id="badgesList"></div>
+        
+        <h3 class="section-title">
+          <i class="fas fa-code-pull-request"></i>
+          PR Details
+        </h3>
+        <div class="preview-box">
+          <p style="margin-bottom: 10px;"><strong>Title:</strong></p>
+          <p id="prTitle" style="margin-bottom: 20px;"></p>
+          
+          <p style="margin-bottom: 10px;"><strong>Description:</strong></p>
+          <pre id="prDescription"></pre>
         </div>
-
-        <button class="btn btn-primary" id="submit-btn" onclick="submitPR()">
-          <i class="fa-solid fa-rocket"></i>
-          Submit Pull Request
-        </button>
+        
+        <div class="actions">
+          <button class="btn" onclick="submitPR()" id="submitBtn">
+            <i class="fas fa-paper-plane"></i>
+            Submit PR
+          </button>
+          <button class="btn btn-secondary" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+            Go Back
+          </button>
+        </div>
+      </div>
+      
+      <div class="back-link">
+        <a href="analyze.html">
+          <i class="fas fa-arrow-left"></i>
+          Back to analysis
+        </a>
       </div>
     </div>
   </div>
-
+  
   <script>
     const userId = localStorage.getItem('userId');
-    const analysisResult = JSON.parse(localStorage.getItem('analysisResult') || '{}');
-
-    if (!userId || !analysisResult.repoData) {
-      window.location.href = '/repos';
+    const repoUrl = localStorage.getItem('selectedRepo');
+    const repoName = localStorage.getItem('selectedRepoName');
+    const awesomeList = localStorage.getItem('awesomeList');
+    
+    if (!userId || !repoUrl || !awesomeList) {
+      window.location.href = 'repos.html';
     }
-
+    
+    document.getElementById('repoName').textContent = `Repository: ${repoName}`;
+    
     let optimizations = null;
-
+    
     async function generateOptimizations() {
       try {
         const response = await fetch('/api/optimize', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId,
-            repoData: analysisResult.repoData,
-            awesomeList: analysisResult.awesomeList,
-            analysis: analysisResult.analysis
+            repoUrl,
+            awesomeList
           })
         });
-
+        
         const data = await response.json();
-
+        
         if (data.success) {
           optimizations = data.optimizations;
-          displayOptimizations(data.optimizations, data.reasoning);
-          document.getElementById('loading').classList.remove('show');
-          document.getElementById('results').classList.add('show');
+          displayOptimizations(optimizations);
         } else {
-          alert('Optimization failed: ' + data.message);
-          window.location.href = '/analyze';
+          alert(data.message || 'Optimization failed');
+          window.location.href = 'analyze.html';
         }
       } catch (error) {
-        console.error('Optimization error:', error);
         alert('Network error. Please try again.');
-        window.location.href = '/analyze';
+        window.location.href = 'analyze.html';
       }
     }
-
-    function displayOptimizations(opts, reasoning) {
-      document.getElementById('reasoning-text').textContent = reasoning;
-      document.getElementById('readme-preview').textContent = opts.readme;
-      document.getElementById('pr-title').textContent = opts.prTitle;
-      document.getElementById('pr-description').textContent = opts.prDescription;
+    
+    function displayOptimizations(opt) {
+      document.getElementById('loadingSection').style.display = 'none';
+      document.getElementById('previewSection').style.display = 'block';
+      
+      document.getElementById('readmePreview').textContent = opt.readme;
+      
+      if (opt.badges && opt.badges.length > 0) {
+        document.getElementById('badgesList').innerHTML = opt.badges.map(badge => 
+          `<div class="badge-item"><i class="fas fa-check-circle"></i> ${badge}</div>`
+        ).join('');
+      }
+      
+      document.getElementById('prTitle').textContent = opt.prTitle;
+      document.getElementById('prDescription').textContent = opt.prDescription;
     }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-      event.target.classList.add('active');
-      document.getElementById(`${tab}-content`).classList.add('active');
-    }
-
+    
     async function submitPR() {
-      const submitBtn = document.getElementById('submit-btn');
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting PR...';
-
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting PR...';
+      
       try {
         const response = await fetch('/api/submit-pr', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId,
-            repoData: {
-              ...analysisResult.repoData,
-              repo_id: analysisResult.repo_id
-            },
-            awesomeList: analysisResult.awesomeList,
+            repoUrl,
+            awesomeList,
             optimizations
           })
         });
-
+        
         const data = await response.json();
-
+        
         if (data.success) {
-          localStorage.setItem('submittedPR', JSON.stringify(data.pr));
-          alert('PR submitted successfully! Redirecting to monitoring...');
-          window.location.href = '/monitoring';
+          alert('PR submitted successfully! You can monitor its progress in the monitoring page.');
+          window.location.href = 'monitoring.html';
         } else {
-          alert('Submission failed: ' + data.message);
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-rocket"></i> Submit Pull Request';
+          alert(data.message || 'PR submission failed');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit PR';
         }
       } catch (error) {
-        console.error('Submission error:', error);
         alert('Network error. Please try again.');
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-rocket"></i> Submit Pull Request';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit PR';
       }
     }
-
+    
+    function goBack() {
+      window.location.href = 'analyze.html';
+    }
+    
     generateOptimizations();
   </script>
 </body>
