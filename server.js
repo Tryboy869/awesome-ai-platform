@@ -771,6 +771,75 @@ export class BackendService {
 
   // ==================== AI OPERATIONS ====================
 
+  async fetchAvailableModels(provider, apiKey) {
+    const providers = {
+      openai: async () => {
+        const response = await fetch('https://api.openai.com/v1/models', {
+          headers: { 'Authorization': `Bearer ${apiKey}` }
+        });
+        
+        if (!response.ok) throw new Error('Invalid OpenAI API key');
+        
+        const data = await response.json();
+        return data.data
+          .filter(m => m.id.includes('gpt'))
+          .map(m => ({ id: m.id, name: m.id }));
+      },
+
+      claude: async () => {
+        // Claude doesn't have a models endpoint, return known models
+        return [
+          { id: 'claude-opus-4-20250514', name: 'Claude Opus 4' },
+          { id: 'claude-sonnet-4-20250514', name: 'Claude Sonnet 4 (Recommended)' },
+          { id: 'claude-haiku-4-20250301', name: 'Claude Haiku 4 (Fast)' }
+        ];
+      },
+
+      gemini: async () => {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1/models?key=${apiKey}`
+        );
+        
+        if (!response.ok) throw new Error('Invalid Gemini API key');
+        
+        const data = await response.json();
+        return data.models
+          .filter(m => m.name.includes('gemini'))
+          .map(m => ({ id: m.name.split('/')[1], name: m.displayName }));
+      },
+
+      groq: async () => {
+        const response = await fetch('https://api.groq.com/openai/v1/models', {
+          headers: { 'Authorization': `Bearer ${apiKey}` }
+        });
+        
+        if (!response.ok) throw new Error('Invalid Groq API key');
+        
+        const data = await response.json();
+        return data.data.map(m => ({ id: m.id, name: m.id }));
+      },
+
+      openrouter: async () => {
+        const response = await fetch('https://openrouter.ai/api/v1/models', {
+          headers: { 'Authorization': `Bearer ${apiKey}` }
+        });
+        
+        if (!response.ok) throw new Error('Invalid OpenRouter API key');
+        
+        const data = await response.json();
+        return data.data
+          .slice(0, 20)
+          .map(m => ({ id: m.id, name: m.name }));
+      }
+    };
+
+    if (!providers[provider]) {
+      throw new Error(`Unsupported AI provider: ${provider}`);
+    }
+
+    return providers[provider]();
+  }
+
   async callAI(provider, apiKey, model, prompt) {
     const providers = {
       openai: async () => {
