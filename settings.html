@@ -3,432 +3,349 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Settings - Awesome AI Platform</title>
+  <title>AI Settings - Awesome AI Platform</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: #f7fafc;
       min-height: 100vh;
-      padding: 20px;
     }
-
-    .container {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-
-    .navbar {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 15px;
-      padding: 15px 25px;
-      margin-bottom: 30px;
+    
+    .topbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
-
-    .navbar-brand {
-      font-size: 24px;
-      font-weight: bold;
-      color: #667eea;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
+    
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
     }
-
-    .btn-back {
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    
+    .card {
       background: white;
-      color: #667eea;
-      border: 2px solid #667eea;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
     }
-
-    .btn-back:hover {
-      background: #f7fafc;
-    }
-
-    .settings-container {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    }
-
+    
     h1 {
-      font-size: 32px;
-      color: #2d3748;
+      font-size: 28px;
       margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      color: #2d3748;
     }
-
+    
     .subtitle {
-      font-size: 16px;
       color: #718096;
       margin-bottom: 30px;
     }
-
-    .form-section {
-      margin-bottom: 30px;
-      padding-bottom: 30px;
-      border-bottom: 2px solid #e2e8f0;
-    }
-
-    .form-section:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-    }
-
-    .section-title {
-      font-size: 20px;
-      font-weight: 600;
-      color: #2d3748;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    
     .form-group {
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
-
+    
     label {
       display: block;
-      font-size: 14px;
-      font-weight: 600;
       color: #2d3748;
+      font-weight: 600;
       margin-bottom: 8px;
     }
-
-    input, select {
+    
+    select, input {
       width: 100%;
-      padding: 12px 15px;
-      font-size: 16px;
+      padding: 14px;
       border: 2px solid #e2e8f0;
       border-radius: 10px;
-      transition: all 0.3s ease;
+      font-size: 16px;
+      transition: border-color 0.3s;
     }
-
-    input:focus, select:focus {
+    
+    select:focus, input:focus {
       outline: none;
       border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
     }
-
+    
     .help-text {
-      font-size: 12px;
+      font-size: 13px;
       color: #718096;
       margin-top: 6px;
     }
-
+    
     .btn {
-      padding: 12px 24px;
-      font-size: 16px;
-      font-weight: 600;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .btn-primary {
+      width: 100%;
+      padding: 16px;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
     }
-
-    .btn-primary:hover {
+    
+    .btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
     }
-
-    .btn-primary:disabled {
+    
+    .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
-
+    
     .alert {
-      padding: 12px 15px;
-      border-radius: 10px;
+      padding: 12px 16px;
+      border-radius: 8px;
       margin-bottom: 20px;
       display: none;
-      align-items: center;
-      gap: 10px;
     }
-
-    .alert.show {
-      display: flex;
-    }
-
+    
     .alert-success {
       background: #c6f6d5;
-      color: #22543d;
-      border: 1px solid #68d391;
+      color: #2f855a;
+      border: 1px solid #9ae6b4;
     }
-
+    
     .alert-error {
       background: #fed7d7;
       color: #c53030;
       border: 1px solid #fc8181;
     }
-
-    .provider-info {
-      background: #f7fafc;
+    
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    
+    .back-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .provider-card {
       padding: 15px;
+      border: 2px solid #e2e8f0;
       border-radius: 10px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .provider-card:hover {
+      border-color: #667eea;
+      background: #f7fafc;
+    }
+    
+    .provider-card.selected {
+      border-color: #667eea;
+      background: #edf2f7;
+    }
+    
+    .provider-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    
+    .provider-desc {
       font-size: 13px;
       color: #718096;
-      margin-top: 15px;
     }
-
-    .provider-info h4 {
-      font-size: 14px;
-      color: #2d3748;
-      margin-bottom: 8px;
-    }
-
+    
     @media (max-width: 768px) {
-      .settings-container {
-        padding: 30px 20px;
-      }
-
-      h1 {
-        font-size: 28px;
-      }
+      .container { padding: 20px 15px; }
+      h1 { font-size: 24px; }
     }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <div class="logo">
+      <i class="fas fa-rocket"></i>
+      Awesome AI Platform
+    </div>
+  </div>
+  
   <div class="container">
-    <nav class="navbar">
-      <a href="/dashboard" class="navbar-brand">
-        <i class="fa-solid fa-rocket"></i>
-        Awesome AI
-      </a>
-      <a href="/dashboard" class="btn-back">
-        <i class="fa-solid fa-arrow-left"></i>
-        Back
-      </a>
-    </nav>
-
-    <div class="settings-container">
-      <h1>
-        <i class="fa-solid fa-gear"></i>
-        Settings
-      </h1>
-      <p class="subtitle">Configure your AI provider and preferences</p>
-
-      <div id="alert" class="alert">
-        <i class="fa-solid fa-circle-check"></i>
-        <span id="alert-message"></span>
-      </div>
-
-      <form id="settings-form">
-        <div class="form-section">
-          <h3 class="section-title">
-            <i class="fa-solid fa-brain"></i>
-            AI Provider Configuration
-          </h3>
-
-          <div class="form-group">
-            <label for="ai-provider">AI Provider</label>
-            <select id="ai-provider" required>
-              <option value="">Select AI Provider</option>
-              <option value="openai">OpenAI (GPT-4, GPT-3.5)</option>
-              <option value="claude">Claude (Anthropic)</option>
-              <option value="gemini">Gemini (Google)</option>
-              <option value="groq">Groq (Fast & Free)</option>
-              <option value="openrouter">OpenRouter</option>
-            </select>
-            <p class="help-text">Choose your preferred AI provider for analysis and optimization</p>
+    <div class="card">
+      <h1>AI Configuration</h1>
+      <p class="subtitle">Configure your preferred AI provider for analyzing and optimizing repositories</p>
+      
+      <div id="alert" class="alert"></div>
+      
+      <form id="settingsForm">
+        <div class="form-group">
+          <label>
+            <i class="fas fa-robot"></i>
+            Select AI Provider
+          </label>
+          
+          <div class="provider-card" data-provider="groq">
+            <div class="provider-name">Groq (Recommended)</div>
+            <div class="provider-desc">Fast and free - Perfect for getting started</div>
           </div>
-
-          <div class="form-group">
-            <label for="api-key">API Key</label>
-            <input 
-              type="password" 
-              id="api-key" 
-              placeholder="Enter your AI provider API key"
-              required
-            >
-            <p class="help-text">Your API key is stored securely and never shared</p>
+          
+          <div class="provider-card" data-provider="openai">
+            <div class="provider-name">OpenAI</div>
+            <div class="provider-desc">GPT-4 Turbo - High quality results</div>
           </div>
-
-          <div class="form-group">
-            <label for="ai-model">Model</label>
-            <select id="ai-model" required>
-              <option value="">Select a provider first</option>
-            </select>
-            <p class="help-text">Choose the specific AI model to use</p>
+          
+          <div class="provider-card" data-provider="claude">
+            <div class="provider-name">Claude (Anthropic)</div>
+            <div class="provider-desc">Claude Sonnet 4 - Great for analysis</div>
           </div>
-
-          <div class="provider-info" id="provider-info" style="display: none;">
-            <h4>Provider Information</h4>
-            <p id="provider-description"></p>
+          
+          <div class="provider-card" data-provider="gemini">
+            <div class="provider-name">Google Gemini</div>
+            <div class="provider-desc">Gemini Pro - Google's AI model</div>
           </div>
+          
+          <div class="provider-card" data-provider="openrouter">
+            <div class="provider-name">OpenRouter</div>
+            <div class="provider-desc">Access to multiple models including local ones</div>
+          </div>
+          
+          <input type="hidden" id="aiProvider" required>
         </div>
-
-        <button type="submit" class="btn btn-primary" id="save-btn">
-          <i class="fa-solid fa-floppy-disk"></i>
+        
+        <div class="form-group">
+          <label for="apiKey">
+            <i class="fas fa-key"></i>
+            API Key
+          </label>
+          <input 
+            type="password" 
+            id="apiKey" 
+            placeholder="Enter your API key"
+            required
+          >
+          <p class="help-text">Your API key is stored securely and never shared</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="model">
+            <i class="fas fa-microchip"></i>
+            Model (Optional)
+          </label>
+          <input 
+            type="text" 
+            id="model" 
+            placeholder="e.g., gpt-4-turbo, claude-sonnet-4, llama-3.3-70b-versatile"
+          >
+          <p class="help-text">Leave empty to use default model for selected provider</p>
+        </div>
+        
+        <button type="submit" class="btn" id="saveBtn">
+          <i class="fas fa-save"></i>
           Save Configuration
         </button>
       </form>
+      
+      <div class="back-link">
+        <a href="dashboard.html">
+          <i class="fas fa-arrow-left"></i>
+          Back to dashboard
+        </a>
+      </div>
     </div>
   </div>
-
+  
   <script>
     const userId = localStorage.getItem('userId');
-
+    
     if (!userId) {
-      window.location.href = '/login';
+      window.location.href = 'login.html';
     }
-
-    const providerSelect = document.getElementById('ai-provider');
-    const modelSelect = document.getElementById('ai-model');
-    const apiKeyInput = document.getElementById('api-key');
-    const alert = document.getElementById('alert');
-    const alertMessage = document.getElementById('alert-message');
-    const providerInfo = document.getElementById('provider-info');
-    const providerDescription = document.getElementById('provider-description');
-    const saveBtn = document.getElementById('save-btn');
-
-    const providerModels = {
-      openai: ['gpt-4-turbo-preview', 'gpt-4', 'gpt-3.5-turbo'],
-      claude: ['claude-sonnet-4', 'claude-opus-4', 'claude-haiku-4'],
-      gemini: ['gemini-pro', 'gemini-pro-vision'],
-      groq: ['llama-3.1-70b-versatile', 'mixtral-8x7b-32768'],
-      openrouter: ['openai/gpt-4-turbo', 'anthropic/claude-3-opus', 'meta-llama/llama-3-70b']
-    };
-
-    const providerInfo = {
-      openai: 'OpenAI offers GPT-4 and GPT-3.5 models. GPT-4 is more powerful but slower and more expensive.',
-      claude: 'Claude by Anthropic is excellent for analysis and reasoning tasks. Sonnet is recommended for speed.',
-      gemini: 'Google Gemini is fast and affordable, great for general tasks.',
-      groq: 'Groq offers extremely fast inference with open-source models. Great free option!',
-      openrouter: 'OpenRouter provides access to multiple AI models through a single API.'
-    };
-
-    providerSelect.addEventListener('change', () => {
-      const provider = providerSelect.value;
-      
-      modelSelect.innerHTML = '<option value="">Select model</option>';
-      
-      if (provider && providerModels[provider]) {
-        providerModels[provider].forEach(model => {
-          const option = document.createElement('option');
-          option.value = model;
-          option.textContent = model;
-          modelSelect.appendChild(option);
-        });
-
-        providerInfo.style.display = 'block';
-        providerDescription.textContent = providerInfoTexts[provider];
-      } else {
-        providerInfo.style.display = 'none';
-      }
+    
+    const providerCards = document.querySelectorAll('.provider-card');
+    const providerInput = document.getElementById('aiProvider');
+    const form = document.getElementById('settingsForm');
+    const alertDiv = document.getElementById('alert');
+    const saveBtn = document.getElementById('saveBtn');
+    
+    providerCards.forEach(card => {
+      card.addEventListener('click', () => {
+        providerCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        providerInput.value = card.dataset.provider;
+      });
     });
-
+    
     function showAlert(message, type = 'success') {
-      alert.className = `alert alert-${type} show`;
-      alertMessage.textContent = message;
+      alertDiv.textContent = message;
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.style.display = 'block';
       
       setTimeout(() => {
-        alert.classList.remove('show');
+        alertDiv.style.display = 'none';
       }, 5000);
     }
-
-    async function loadCurrentSettings() {
-      try {
-        const response = await fetch(`/api/user/${userId}`);
-        const data = await response.json();
-
-        if (data.success && data.user.ai_provider) {
-          providerSelect.value = data.user.ai_provider;
-          providerSelect.dispatchEvent(new Event('change'));
-          
-          setTimeout(() => {
-            modelSelect.value = data.user.ai_model;
-          }, 100);
-
-          providerInfo.style.display = 'block';
-          providerDescription.textContent = providerInfoTexts[data.user.ai_provider];
-        }
-      } catch (error) {
-        console.error('Failed to load settings:', error);
-      }
-    }
-
-    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+    
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-
-      const provider = providerSelect.value;
-      const apiKey = apiKeyInput.value.trim();
-      const model = modelSelect.value;
-
-      if (!provider || !apiKey || !model) {
-        showAlert('Please fill all fields', 'error');
+      
+      const aiProvider = providerInput.value;
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const model = document.getElementById('model').value.trim();
+      
+      if (!aiProvider) {
+        showAlert('Please select an AI provider', 'error');
         return;
       }
-
+      
+      if (!apiKey) {
+        showAlert('Please enter your API key', 'error');
+        return;
+      }
+      
       saveBtn.disabled = true;
-
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      
       try {
-        const response = await fetch('/api/ai-config', {
+        const response = await fetch('/api/user/config-ai', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId,
-            provider,
-            apiKey,
-            model
+            aiProvider,
+            aiApiKey: apiKey,
+            aiModel: model || null
           })
         });
-
+        
         const data = await response.json();
-
+        
         if (data.success) {
-          showAlert('Configuration saved successfully!', 'success');
-          apiKeyInput.value = '';
+          showAlert('AI configuration saved successfully!', 'success');
+          setTimeout(() => {
+            window.location.href = 'repos.html';
+          }, 1500);
         } else {
           showAlert(data.message || 'Failed to save configuration', 'error');
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Configuration';
         }
       } catch (error) {
-        console.error('Save error:', error);
         showAlert('Network error. Please try again.', 'error');
-      } finally {
         saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Configuration';
       }
     });
-
-    loadCurrentSettings();
   </script>
 </body>
 </html>
