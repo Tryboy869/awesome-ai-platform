@@ -1,8 +1,8 @@
-# Logs - NEVER COMMIT
+# Logs - NEVER commit
 logs/
 *.log
 
-# Environment
+# Environment - NEVER commit
 .env
 
 # Dependencies
@@ -21,3 +21,8 @@ Thumbs.db
 # Build
 dist/
 build/
+
+# Turso local
+*.db
+*.db-shm
+*.db-wal
